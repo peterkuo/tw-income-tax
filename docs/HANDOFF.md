@@ -62,3 +62,11 @@ node ../webapp-kit/tools/stability-smoke.mjs tw-income-tax
 
 - **待 GH 發布員統一建倉發布**：建立 `peterkuo/tw-income-tax` 公開儲存庫、推送 `main`、啟用 GitHub Pages、確認 `https://peterkuo.github.io/tw-income-tax/` 上線並投遞 `directory-queue`（標記 `data-region="TW"` 與 `Beta`）。
 - 轉正式版（移除 `Beta`）前：依 `PERSONA-QA.md` 進行 5 角色黑盒假人驗貨，並視需要評估是否補齊 18 語系或維持 `(A)` 類雙語（依當時規範）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T10:11:22.022Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/tw-income-tax（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/tw-income-tax/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs tw-income-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
