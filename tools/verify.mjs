@@ -8,7 +8,14 @@ import { offlineHTML } from './offline.mjs';
 import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const require = createRequire(import.meta.url);
+const { messages, detectLanguage } = require('../locales.js');
+const {
+  TAX_PRESETS,
+  defaultTaxState,
+  sanitizeTaxState,
+  calculateTaxComparison
+} = require('../tax-engine.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +26,94 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) class TW region-restricted UI languages (zh-TW + en), complete labels and primary fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'zh-TW']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['pl-PL', 'zh-TW']), 'en');
+  assert.equal(detectLanguage(['zh-Hant-CN']), 'zh-TW');
+  assert.equal(detectLanguage(['zh-HK']), 'zh-TW');
+  assert.equal(detectLanguage(['zh-Hans-CN']), 'en');
+  assert.equal(detectLanguage([], 'fr-CA'), 'en');
+  assert.equal(detectLanguage([], 'zh-TW'), 'zh-TW');
+});
+
+test('tax-engine: 114/115 brackets, 8.5% credit cap & refund, 28% flat tax, basic living diff, and 20%/28% wealth exclusion', () => {
+  // 1. Single taxpayer, 114年度, salary 1.2M + dividend 500k + interest 20k
+  const r1 = calculateTaxComparison({
+    year: '114', filingStatus: 'single', salary1: 1200000, dividend: 500000, interest: 20000
+  });
+  assert.equal(r1.planA.grossIncome, 1720000);
+  assert.equal(r1.planA.exemptions, 97000);
+  assert.equal(r1.planA.chosenDeduction, 131000);
+  assert.equal(r1.planA.salaryDeduction, 218000);
+  assert.equal(r1.planA.savingsDeduction, 20000);
+  assert.equal(r1.planA.netIncome, 1254000);
+  assert.equal(r1.planA.progressive.tax, 109180);
+  assert.equal(r1.planA.dividendCredit, 42500);
+  assert.equal(r1.planA.netTax, 66680);
+  assert.equal(r1.planB.netIncome, 754000);
+  assert.equal(r1.planB.progressive.tax, 49180);
+  assert.equal(r1.planB.dividendFlatTax, 140000);
+  assert.equal(r1.planB.netTax, 189180);
+  assert.equal(r1.recommendation, 'merged');
+  assert.equal(r1.savings, 122500);
+
+  // 2. Tax refund case under 8.5% merged credit
+  const rRefund = calculateTaxComparison({
+    year: '114', filingStatus: 'single', salary1: 400000, dividend: 200000
+  });
+  assert.equal(rRefund.planA.netIncome, 154000);
+  assert.equal(rRefund.planA.progressive.tax, 7700);
+  assert.equal(rRefund.planA.dividendCredit, 17000);
+  assert.equal(rRefund.planA.netTax, -9300);
+  assert.equal(rRefund.recommendation, 'merged');
+
+  // 3. High income + high dividend where 28% flat beats 8.5% credit (credit capped at 80k)
+  const rHigh = calculateTaxComparison({
+    year: '114', filingStatus: 'single', salary1: 6000000, dividend: 3000000
+  });
+  assert.equal(rHigh.planA.dividendCredit, 80000);
+  assert.equal(rHigh.planA.creditCapped, true);
+  assert.equal(rHigh.recommendation, 'flat28');
+
+  // 4. Basic living expense diff (salary deduction excluded from comparison base)
+  const rBasic = calculateTaxComparison({
+    year: '114', filingStatus: 'married', salary1: 800000, salary2: 700000,
+    dependentsUnder70: 2, dependents70Plus: 1
+  });
+  // 5 persons * 213,000 = 1,065,000; base = (4*97,000 + 145,500) + 262,000 = 795,500; diff = 269,500
+  assert.equal(rBasic.planA.basicLivingTotal, 1065000);
+  assert.equal(rBasic.planA.basicLivingDiff, 269500);
+
+  // 5. Long-term care (180k) & Rent (up to 180k) allowed at <20% in Plan A, excluded in Plan B (28%)
+  const rWealth = calculateTaxComparison({
+    year: '114', filingStatus: 'single', salary1: 1000000, dividend: 200000,
+    longTermCareCount: 1, rentExpense: 150000
+  });
+  assert.equal(rWealth.planA.ltcDeduction, 180000);
+  assert.equal(rWealth.planA.rentDeduction, 150000);
+  assert.equal(rWealth.planA.excludedBy, null);
+  assert.equal(rWealth.planB.ltcDeduction, 0);
+  assert.equal(rWealth.planB.rentDeduction, 0);
+  assert.equal(rWealth.planB.excludedBy, 'flat28');
+
+  // 6. 115年度 (2026 income, filed 2027) constants & preschool 1st/2nd child
+  const r115 = calculateTaxComparison({
+    year: '115', filingStatus: 'married', salary1: 1200000, salary2: 1000000,
+    dependentsUnder70: 2, preschoolCount: 2
+  });
+  assert.equal(r115.planA.exemptions, 404000);
+  assert.equal(r115.planA.chosenDeduction, 272000);
+  assert.equal(r115.planA.salaryDeduction, 454000);
+  assert.equal(r115.planA.preschoolDeduction, 375000);
+
+  // 7. Presets & sanitize guard
+  assert.ok(TAX_PRESETS.length >= 3);
+  assert.deepEqual(sanitizeTaxState(null), defaultTaxState());
 });
 
 test('one portable file with same version and full license', () => {
@@ -177,11 +261,11 @@ test('reserve extra space below the top inset', () => {
 
 test('localized public directory names', t => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
+  assert.deepEqual(Object.keys(names).sort(), ['ar','bn','de','en','es','fr','hi','id','it','ja','ko','pt','ru','th','tr','vi','zh-CN','zh-TW'].sort());
   if (Object.values(names).every(name => name === '')) {
     return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
   }
-  validateDirectoryNames(names);
+  validateDirectoryNames(names, 'tw-income-tax');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

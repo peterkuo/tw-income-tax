@@ -1,6 +1,6 @@
 {
-  "name": "tw-income-tax",
-  "short_name": "tw-income-tax",
+  "name": "Taiwan Income & Dividend Tax",
+  "short_name": "TW Tax",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

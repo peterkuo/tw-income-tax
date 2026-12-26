@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="tw-income-tax — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="tw-income-tax">
-  <meta property="og:description" content="tw-income-tax — a simple offline counter for phones, tablets and desktops.">
-  <title>tw-income-tax</title>
+  <meta property="og:title" content="Taiwan Income &amp; Dividend Tax">
+  <meta property="og:description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
+  <title>Taiwan Income &amp; Dividend Tax</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
+  <script defer src="./tax-engine.js"></script>
   <script defer src="./locales.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -24,25 +25,317 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="errorRecovery">Something went wrong.</span>
+    <button id="errorResetBtn" type="button" data-text="errorResetBtn">Reset saved data</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">tw-income-tax</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appTitle">TW Income &amp; Dividend Tax</strong>
+        <span class="region-pill" data-text="regionBadge">Taiwan Tax Rules · Local Only</span>
+      </div>
+      <small id="version" class="version-tag" dir="ltr"></small>
+      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="workspace">
+      <section class="panel-results" aria-label="Tax comparison results">
+        <div id="verdictCard" class="card verdict-card">
+          <div class="verdict-top">
+            <span class="verdict-kicker" data-text="verdictLabel">Recommended filing option</span>
+            <h1 id="verdictTitle" class="verdict-title" aria-live="polite">8.5% Merged Credit</h1>
+            <p id="verdictSavings" class="verdict-savings tabular" aria-live="polite">Saves NT$ 0</p>
+          </div>
+
+          <div class="compare-grid">
+            <article id="cardPlanA" class="plan-box is-winner">
+              <div class="plan-head">
+                <span class="plan-name" data-text="planATitle">8.5% Merged</span>
+                <span id="rateBadgeA" class="rate-badge tabular">5%</span>
+              </div>
+              <div id="taxLabelA" class="plan-sub">Tax payable</div>
+              <output id="netTaxA" class="plan-amount tabular" dir="ltr">NT$ 0</output>
+              <div class="plan-meta tabular">
+                <span id="dedMetaA">Standard</span>
+                <span id="basicMetaA">Basic living diff: NT$ 0</span>
+              </div>
+            </article>
+
+            <article id="cardPlanB" class="plan-box">
+              <div class="plan-head">
+                <span class="plan-name" data-text="planBTitle">28% Separate</span>
+                <span id="rateBadgeB" class="rate-badge tabular">5% + 28%</span>
+              </div>
+              <div id="taxLabelB" class="plan-sub">Tax payable</div>
+              <output id="netTaxB" class="plan-amount tabular" dir="ltr">NT$ 0</output>
+              <div class="plan-meta tabular">
+                <span id="dedMetaB">Standard</span>
+                <span id="basicMetaB">Basic living diff: NT$ 0</span>
+              </div>
+            </article>
+          </div>
+
+          <p id="exclusionNotice" class="exclusion-note" hidden></p>
+
+          <div class="action-bar">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <circle cx="15" cy="4.5" r="2.2"/><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/>
+                <path d="M7 9l6-3.4M7 11l6 3.4"/>
+              </svg>
+              <span data-text="shareBtn">Share result</span>
+            </button>
+            <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummaryBtn">Copy summary</button>
+            <button id="presetBtn" type="button" class="btn-secondary" data-text="presetBtn">Load example</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <details id="breakdownPanel" class="card breakdown-card" open>
+          <summary class="section-summary" data-text="secBreakdown">Full Step-by-Step Breakdown</summary>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="rowItem">Item</th>
+                  <th scope="col" class="num" data-text="planATitle">8.5% Merged</th>
+                  <th scope="col" class="num" data-text="planBTitle">28% Separate</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="tabular"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <section class="card disclaimer-card" aria-labelledby="disclaimerTitle">
+          <h2 id="disclaimerTitle" class="disclaimer-title" data-text="disclaimerTitle">Calculation Notice &amp; Legal Sources</h2>
+          <p class="disclaimer-body" data-text="disclaimerBody"></p>
+        </section>
+      </section>
+
+      <section class="panel-inputs" aria-label="Income and deduction inputs">
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secIncome">1. Income &amp; Filing Status</h2>
+
+          <div class="segmented-row">
+            <div class="field-group">
+              <span class="field-label" data-text="yearLabel">Tax year</span>
+              <div class="segmented" role="group" aria-label="Tax year">
+                <button id="year114Btn" type="button" class="seg-btn is-active" data-text="year114">2025 (Filed 2026)</button>
+                <button id="year115Btn" type="button" class="seg-btn" data-text="year115">2026 (Filed 2027)</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" data-text="statusLabel">Filing status</span>
+              <div class="segmented" role="group" aria-label="Filing status">
+                <button id="statusSingleBtn" type="button" class="seg-btn is-active" data-text="statusSingle">Single</button>
+                <button id="statusMarriedBtn" type="button" class="seg-btn" data-text="statusMarried">Married (Joint)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <label class="num-field" for="salary1">
+              <span data-text="salary1Label">Taxpayer salary</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="salary1" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label id="salary2Wrap" class="num-field" for="salary2" hidden>
+              <span data-text="salary2Label">Spouse salary</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="salary2" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="dividend">
+              <span data-text="dividendLabel">TW stock dividends</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="dividend" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="interest">
+              <span data-text="interestLabel">Bank interest</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="interest" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="otherIncome">
+              <span data-text="otherIncomeLabel">Other taxable income</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="otherIncome" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secFamily">2. Household &amp; Special Deductions</h2>
+
+          <div class="stepper-list">
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="elderlySelfSpouseLabel">Taxpayer/spouse age 70+</span>
+              <div class="stepper-ctrl">
+                <button id="elderlySelfMinus" type="button" class="step-btn" aria-label="Decrease taxpayer/spouse 70+">−</button>
+                <output id="elderlySelfVal" class="step-val tabular">0</output>
+                <button id="elderlySelfPlus" type="button" class="step-btn" aria-label="Increase taxpayer/spouse 70+">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="dependentsUnder70Label">Dependents under 70</span>
+              <div class="stepper-ctrl">
+                <button id="depUnder70Minus" type="button" class="step-btn" aria-label="Decrease dependents under 70">−</button>
+                <output id="depUnder70Val" class="step-val tabular">0</output>
+                <button id="depUnder70Plus" type="button" class="step-btn" aria-label="Increase dependents under 70">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="dependents70PlusLabel">Dependents age 70+</span>
+              <div class="stepper-ctrl">
+                <button id="dep70PlusMinus" type="button" class="step-btn" aria-label="Decrease dependents 70+">−</button>
+                <output id="dep70PlusVal" class="step-val tabular">0</output>
+                <button id="dep70PlusPlus" type="button" class="step-btn" aria-label="Increase dependents 70+">+</button>
+              </div>
+            </div>
+
+            <p class="hint-note" data-text="dependentsHint"></p>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="disabilityCountLabel">Disability special deduction</span>
+              <div class="stepper-ctrl">
+                <button id="disabilityMinus" type="button" class="step-btn" aria-label="Decrease disability count">−</button>
+                <output id="disabilityVal" class="step-val tabular">0</output>
+                <button id="disabilityPlus" type="button" class="step-btn" aria-label="Increase disability count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="longTermCareCountLabel">Long-term care</span>
+              <div class="stepper-ctrl">
+                <button id="ltcMinus" type="button" class="step-btn" aria-label="Decrease long-term care count">−</button>
+                <output id="ltcVal" class="step-val tabular">0</output>
+                <button id="ltcPlus" type="button" class="step-btn" aria-label="Increase long-term care count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="preschoolCountLabel">Preschool age ≤6</span>
+              <div class="stepper-ctrl">
+                <button id="preschoolMinus" type="button" class="step-btn" aria-label="Decrease preschool count">−</button>
+                <output id="preschoolVal" class="step-val tabular">0</output>
+                <button id="preschoolPlus" type="button" class="step-btn" aria-label="Increase preschool count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="tuitionCountLabel">College tuition</span>
+              <div class="stepper-ctrl">
+                <button id="tuitionMinus" type="button" class="step-btn" aria-label="Decrease tuition count">−</button>
+                <output id="tuitionVal" class="step-val tabular">0</output>
+                <button id="tuitionPlus" type="button" class="step-btn" aria-label="Increase tuition count">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fields-grid rent-grid">
+            <label class="num-field" for="rentExpense">
+              <span data-text="rentExpenseLabel">Self-use rent paid</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="rentExpense" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secDeductions">3. Standard vs. Itemized Deductions</h2>
+
+          <label class="num-field" for="itemizedDeduction">
+            <span data-text="itemizedLabel">Itemized deduction total</span>
+            <div class="currency-wrap">
+              <span class="currency-prefix" aria-hidden="true">NT$</span>
+              <input id="itemizedDeduction" type="text" inputmode="numeric" autocomplete="off" value="0">
+            </div>
+          </label>
+          <p id="deductionChoiceNote" class="hint-note"></p>
+
+          <details id="itemizedHelper" class="sub-details">
+            <summary data-text="itemizedHelperSummary">Break down itemized deductions (auto-sum)</summary>
+            <div class="fields-grid sub-fields">
+              <label class="num-field" for="itemDonations">
+                <span data-text="itemDonationsLabel">Donations</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemDonations" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemInsurance">
+                <span data-text="itemInsuranceLabel">Personal insurance</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemInsurance" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemMedical">
+                <span data-text="itemMedicalLabel">Medical &amp; childbirth</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemMedical" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemDisaster">
+                <span data-text="itemDisasterLabel">Disaster losses</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemDisaster" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemMortgage">
+                <span data-text="itemMortgageLabel">Mortgage interest</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemMortgage" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+            </div>
+            <button id="applyItemizedSumBtn" type="button" class="btn-secondary full-btn" data-text="applyItemizedSumBtn">Apply itemized sum</button>
+          </details>
+        </div>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <h3 data-text="helpOverviewTitle">How it works</h3>
+    <p id="helpOverviewBody" class="guide-p"></p>
+
+    <h3 data-text="helpPrivacyTitle">100% Local &amp; Zero Upload</h3>
+    <p id="helpPrivacyBody" class="guide-p"></p>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -63,7 +356,9 @@
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
+    <p><a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">More tools by TaiOne ↗</a></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -72,6 +367,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
+  </div>
 </body>
 </html>

@@ -1,41 +1,64 @@
 # tw-income-tax 接手紀錄
 
-## 施工前查核與適用條件
+> **發布狀態：待 GH 發布員統一建倉發布**
+>
+> 目標遠端：`peterkuo/tw-income-tax` ｜ 預計正式網址：`https://peterkuo.github.io/tw-income-tax/`
+>
+> 地區分類：**`(A)` 類硬法規／硬格式地區限定 App** ｜ `data-region="TW"` ｜ 版本標記：**`v001 · Beta`**
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 目標與使用情境
 
-## 預覽編號
+- 提供台灣綜所稅納稅義務人 100% 本機試算「股利 8.5% 合併計稅（上限 8 萬、可退稅） vs 28% 分開計稅」，同步自動計算標準 vs 列舉扣除額擇優、基本生活費差額（薪資特扣不計入比較基準），以及長照／房租特別扣除額的 20%／28% 排富條款。
+- 適用裝置：全裝置（手機直向首屏即可見結論與薪資／股利欄位，桌面採左輸入／右固定結論對照表雙欄）。
+- 分享歸類（R053）：帶參數設定與結果型工具，主畫面結論卡提供「分享試算結果」與「複製摘要」（含可讀摘要與 `#` 編碼參數連結，不含個資）。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 使用者已確認的偏好、專案例外及原因
 
-## 歷史版本
+- **(A) 類硬地區限定語系豁免**：依 `../webapp-kit/languages.md`，產品內文 UI 僅提供目標國母語 `zh-TW` 與英文 `en`（`zh-Hant*`/`zh-HK`/`zh-MO` 回退 `zh-TW`，其餘語系回退 `en`）。公開清單用 `tools/directory-names.json` 已填齊全部 18 語系簡短名稱並附註台灣（Taiwan）。
+- **Beta 試作標記**：本輪標記為 `v001 · Beta`（`version.js` 維持 `const RELEASE = 'v001';`，頁首與「？」顯示 `v001 · Beta by TaiOne`）。
+- **待 GH 發布員統一建倉發布**：本輪依方案 B 自動化批次產線僅完成本機實作、驗收、`catalog.mjs --add tw-income-tax` 登記與乾淨本機 `git commit`，未執行 `gh repo create`、`git push`、Pages 啟用或 `publish-app.mjs --publish`。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+## 檔案分工、資料保存、版本與快取機制
 
-## 正式站瀏覽統計
+- `tax-engine.js`：純計算引擎（零 DOM 依賴），內含財政部 114 年度（2025 所得／2026 報稅）與 115 年度（2026 所得／2027 報稅）免稅額、標準扣除額、薪資特扣上限、級距與基本生活費常數，及排富條款邏輯。
+- `app.js`：UI 綁定、貨幣千分位格式、`localStorage`（鍵名 `tw-income-tax.state.v1`，含 `schemaVersion: 1` 與 `try/catch` 容錯）、URL `#` 參數載入與分享、Reset 4.5 秒 Undo Toast（Top Layer `popover="manual"`）與全域錯誤自救橫幅。
+- `locales.js`：`zh-TW` / `en` 雙語字典與回退規則。
+- `sw.js`：已列入 `./tax-engine.js`，瀏覽器與主畫面獨立快取隔離。
+- `offline.html`：由 `tools/prepare-preview.mjs` 內嵌 `style.css`、`version.js`、`tax-engine.js`、`locales.js`、`app.js` 產生，保留低調意見許願箱連結與完整 MIT LICENSE。
 
-- 使用 taione 的 GoatCounter，限定正式站 /tw-income-tax/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+## 公開清單資訊（供 GH 發布員與 webApps 使用）
 
-## 共用測試清單
+- `slug`：`tw-income-tax`
+- `data-region`：`TW`
+- `Beta` 標籤：`true`（`v001 · Beta`）
+- 目標遠端：`peterkuo/tw-income-tax`（`main` 分支根目錄發布 GitHub Pages）
+- `tools/directory-names.json`：已填齊 18 語系簡短名稱並標明台灣。
 
-依 webapp-kit 的 publishing.md 把 tw-income-tax 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+## 本機預覽、測試、建置及發布指令
 
-## GitHub 公開目錄與頂端驗收
+```sh
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
+共用庫檢查：
+```sh
+node ../webapp-kit/tools/stability-lint.mjs tw-income-tax
+node ../webapp-kit/tools/stability-smoke.mjs tw-income-tax
+```
 
-## 專案狀態
+## 已測項目與結果、實機待測項目
 
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
+- `node tools/prepare-preview.mjs`：PASS（產出 `v001` 與同步 `offline.html`）。
+- `node --test tools/verify.mjs`：PASS（20/20 tests，涵蓋 `tax-engine.js` 114/115 稅制常數、8.5% 抵減上限與退稅、28% 分開計稅、基本生活費差額、長照／房租 20%/28% 排富條款、(A) 類 `zh-TW`/`en` 回退、18 語系 `directory-names.json`、離線單檔與快取隔離）。
+- `node ../webapp-kit/tools/stability-lint.mjs tw-income-tax --strict`：PASS（0 errors, 0 warnings）。
+- `node ../webapp-kit/tools/stability-smoke.mjs tw-income-tax`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
+- 無頭 Edge 互動／幾何／離線實測：PASS（桌面 `1280×800` 與手機 `390×844` 零溢位、零裁切、零遮擋、全控件通過 `elementFromPoint` Hit-Test、Reset 4.5s Undo 與 `localStorage` 重載還原、`zh-TW`/`en` 切換、`file://` `offline.html` 運作正常）。
+- 實機待測項目：iPhone Safari / Android Chrome 實機加入主畫面圖示名稱與離線單檔開啟、GitHub 建倉與 Pages 上線後正式站 GoatCounter 確認（均待 GH 發布員統一處理）。
 
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
+## 已知限制與下一步
 
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **待 GH 發布員統一建倉發布**：建立 `peterkuo/tw-income-tax` 公開儲存庫、推送 `main`、啟用 GitHub Pages、確認 `https://peterkuo.github.io/tw-income-tax/` 上線並投遞 `directory-queue`（標記 `data-region="TW"` 與 `Beta`）。
+- 轉正式版（移除 `Beta`）前：依 `PERSONA-QA.md` 進行 5 角色黑盒假人驗貨，並視需要評估是否補齊 18 語系或維持 `(A)` 類雙語（依當時規範）。

@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve any work in progress; in real app state is persisted to localStorage.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof count !== 'undefined' ? count === 0 : true;
 }
 
 const installedMode = navigator.standalone === true ||
@@ -89,13 +89,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
       !['/tw-income-tax/', '/tw-income-tax/index.html'].includes(location.pathname)) return;
   const labels = {
-    en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽', 'zh-CN': '仅统计在线页面浏览',
-    ja: 'オンラインのページ閲覧のみ', ko: '온라인 페이지 조회만 집계',
-    es: 'Solo visitas en línea', pt: 'Apenas visitas online', fr: 'Consultations en ligne uniquement',
-    de: 'Nur Online-Seitenaufrufe', it: 'Solo visualizzazioni online', ru: 'Только просмотры онлайн',
-    tr: 'Yalnızca çevrimiçi sayfa görüntülemeleri', ar: 'مشاهدات الصفحة عبر الإنترنت فقط',
-    hi: 'केवल ऑनलाइन पेज व्यू', bn: 'শুধু অনলাইন পৃষ্ঠা দর্শন',
-    id: 'Hanya kunjungan halaman daring', vi: 'Chỉ đếm lượt xem trực tuyến', th: 'นับเฉพาะการเข้าชมหน้าออนไลน์'
+    en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽'
   };
   function notice() {
     const status = document.getElementById('updateStatus');
