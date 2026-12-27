@@ -1,0 +1,2548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Taiwan Income &amp; Dividend Tax">
+  <meta property="og:description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
+  <title>Taiwan Income &amp; Dividend Tax</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --winner-bg: #edf3ee;
+  --ink: #2c382f;
+  --muted: #556258;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --refund: #235c3f;
+  --line: #dfddd2;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(28px, 4.5svh, 56px);
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --top-gap: 20px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fatal-banner {
+  width: min(100%, 66rem);
+  background: #f8ece8;
+  border: 1px solid #c9897d;
+  color: #5a2319;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fatal-banner[hidden] {
+  display: none;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-end: auto;
+  min-width: 0;
+}
+
+.title-group strong {
+  font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-pill {
+  font-size: 0.78rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.version-tag {
+  font-size: 0.84rem;
+  color: var(--muted);
+  user-select: text;
+  white-space: nowrap;
+}
+
+button,
+select,
+input,
+#offline {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+  touch-action: manipulation;
+}
+
+button,
+select,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:active {
+  filter: brightness(0.92);
+}
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.panel-results {
+  display: contents;
+}
+
+.verdict-card {
+  order: 1;
+}
+
+.panel-inputs {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.breakdown-card {
+  order: 3;
+}
+
+.disclaimer-card {
+  order: 4;
+}
+
+@media (min-width: 920px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+  .panel-inputs {
+    order: 1;
+  }
+  .panel-results {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    position: sticky;
+    top: 16px;
+  }
+  .verdict-card,
+  .breakdown-card,
+  .disclaimer-card {
+    order: 0;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.verdict-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.verdict-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verdict-kicker {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.verdict-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.verdict-savings {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.plan-box {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.plan-box.is-winner {
+  background: var(--winner-bg);
+  border-color: var(--accent);
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.plan-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.rate-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.plan-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.plan-amount {
+  font-size: clamp(1.08rem, 3vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.plan-amount.is-refund {
+  color: var(--refund);
+}
+
+.plan-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.exclusion-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5efe4;
+  border: 1px solid #dccbb2;
+  color: #5b4322;
+  font-size: 0.84rem;
+}
+
+.exclusion-note[hidden] {
+  display: none;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1.3 1 140px;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 500;
+  flex: 1 1 100px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  flex: 0 1 auto;
+  min-width: 72px;
+}
+
+.btn-svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.segmented-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.seg-btn {
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 2px #00000012;
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.num-field[hidden] {
+  display: none;
+}
+
+.num-field > span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.currency-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding-inline: 10px;
+  min-height: var(--tap-min);
+}
+
+.currency-wrap:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.currency-prefix {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-inline-end: 6px;
+  user-select: none;
+}
+
+.currency-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  text-align: end;
+  outline: none;
+}
+
+.stepper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stepper-row:last-of-type {
+  border-bottom: 0;
+}
+
+.stepper-label {
+  font-size: 0.9rem;
+  color: var(--ink);
+  min-width: 0;
+  flex: 1;
+}
+
+.stepper-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.step-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-val {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.rent-grid {
+  margin-top: 10px;
+}
+
+.hint-note {
+  margin: 6px 0 2px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.sub-details {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.sub-details summary {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.sub-fields {
+  margin-top: 8px;
+}
+
+.full-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.section-summary {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ledger-table th,
+.ledger-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.ledger-table th.num,
+.ledger-table td.num {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ledger-table tr.row-total td {
+  font-weight: 700;
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+  padding-top: 9px;
+}
+
+.ledger-table tr.row-highlight td {
+  background: var(--winner-bg);
+}
+
+.disclaimer-title {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.disclaimer-body {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #262d294d;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+dialog h3 {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.98rem;
+}
+
+dialog p {
+  margin-top: 0.25rem;
+  line-height: 1.55;
+}
+
+.dialog-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+#offline {
+  display: block;
+  margin-top: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+footer a,
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+
+#update:disabled {
+  opacity: 0.6;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.92rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 12px;
+  font-size: 0.92rem;
+}
+
+.current-version {
+  font-weight: 600;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+#versions [hidden] {
+  display: none;
+}
+
+#versions :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open,
+#toast.show {
+  display: inline-flex;
+  opacity: 1;
+}
+
+.toast-undo {
+  background: #ffffff24;
+  color: var(--surface);
+  border: 1px solid #ffffff45;
+  border-radius: 999px;
+  padding: 4px 10px;
+  min-height: 36px;
+  min-width: 44px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.toast-undo[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="errorRecovery">Something went wrong.</span>
+    <button id="errorResetBtn" type="button" data-text="errorResetBtn">Reset saved data</button>
+  </div>
+
+  <main>
+    <header class="app-header">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appTitle">TW Income &amp; Dividend Tax</strong>
+        <span class="region-pill" data-text="regionBadge">Taiwan Tax Rules · Local Only</span>
+      </div>
+      <small id="version" class="version-tag" dir="ltr"></small>
+      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section class="panel-results" aria-label="Tax comparison results">
+        <div id="verdictCard" class="card verdict-card">
+          <div class="verdict-top">
+            <span class="verdict-kicker" data-text="verdictLabel">Recommended filing option</span>
+            <h1 id="verdictTitle" class="verdict-title" aria-live="polite">8.5% Merged Credit</h1>
+            <p id="verdictSavings" class="verdict-savings tabular" aria-live="polite">Saves NT$ 0</p>
+          </div>
+
+          <div class="compare-grid">
+            <article id="cardPlanA" class="plan-box is-winner">
+              <div class="plan-head">
+                <span class="plan-name" data-text="planATitle">8.5% Merged</span>
+                <span id="rateBadgeA" class="rate-badge tabular">5%</span>
+              </div>
+              <div id="taxLabelA" class="plan-sub">Tax payable</div>
+              <output id="netTaxA" class="plan-amount tabular" dir="ltr">NT$ 0</output>
+              <div class="plan-meta tabular">
+                <span id="dedMetaA">Standard</span>
+                <span id="basicMetaA">Basic living diff: NT$ 0</span>
+              </div>
+            </article>
+
+            <article id="cardPlanB" class="plan-box">
+              <div class="plan-head">
+                <span class="plan-name" data-text="planBTitle">28% Separate</span>
+                <span id="rateBadgeB" class="rate-badge tabular">5% + 28%</span>
+              </div>
+              <div id="taxLabelB" class="plan-sub">Tax payable</div>
+              <output id="netTaxB" class="plan-amount tabular" dir="ltr">NT$ 0</output>
+              <div class="plan-meta tabular">
+                <span id="dedMetaB">Standard</span>
+                <span id="basicMetaB">Basic living diff: NT$ 0</span>
+              </div>
+            </article>
+          </div>
+
+          <p id="exclusionNotice" class="exclusion-note" hidden></p>
+
+          <div class="action-bar">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <circle cx="15" cy="4.5" r="2.2"/><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/>
+                <path d="M7 9l6-3.4M7 11l6 3.4"/>
+              </svg>
+              <span data-text="shareBtn">Share result</span>
+            </button>
+            <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummaryBtn">Copy summary</button>
+            <button id="presetBtn" type="button" class="btn-secondary" data-text="presetBtn">Load example</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <details id="breakdownPanel" class="card breakdown-card" open>
+          <summary class="section-summary" data-text="secBreakdown">Full Step-by-Step Breakdown</summary>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="rowItem">Item</th>
+                  <th scope="col" class="num" data-text="planATitle">8.5% Merged</th>
+                  <th scope="col" class="num" data-text="planBTitle">28% Separate</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="tabular"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <section class="card disclaimer-card" aria-labelledby="disclaimerTitle">
+          <h2 id="disclaimerTitle" class="disclaimer-title" data-text="disclaimerTitle">Calculation Notice &amp; Legal Sources</h2>
+          <p class="disclaimer-body" data-text="disclaimerBody"></p>
+        </section>
+      </section>
+
+      <section class="panel-inputs" aria-label="Income and deduction inputs">
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secIncome">1. Income &amp; Filing Status</h2>
+
+          <div class="segmented-row">
+            <div class="field-group">
+              <span class="field-label" data-text="yearLabel">Tax year</span>
+              <div class="segmented" role="group" aria-label="Tax year">
+                <button id="year114Btn" type="button" class="seg-btn is-active" data-text="year114">2025 (Filed 2026)</button>
+                <button id="year115Btn" type="button" class="seg-btn" data-text="year115">2026 (Filed 2027)</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" data-text="statusLabel">Filing status</span>
+              <div class="segmented" role="group" aria-label="Filing status">
+                <button id="statusSingleBtn" type="button" class="seg-btn is-active" data-text="statusSingle">Single</button>
+                <button id="statusMarriedBtn" type="button" class="seg-btn" data-text="statusMarried">Married (Joint)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <label class="num-field" for="salary1">
+              <span data-text="salary1Label">Taxpayer salary</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="salary1" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label id="salary2Wrap" class="num-field" for="salary2" hidden>
+              <span data-text="salary2Label">Spouse salary</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="salary2" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="dividend">
+              <span data-text="dividendLabel">TW stock dividends</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="dividend" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="interest">
+              <span data-text="interestLabel">Bank interest</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="interest" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+
+            <label class="num-field" for="otherIncome">
+              <span data-text="otherIncomeLabel">Other taxable income</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="otherIncome" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secFamily">2. Household &amp; Special Deductions</h2>
+
+          <div class="stepper-list">
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="elderlySelfSpouseLabel">Taxpayer/spouse age 70+</span>
+              <div class="stepper-ctrl">
+                <button id="elderlySelfMinus" type="button" class="step-btn" aria-label="Decrease taxpayer/spouse 70+">−</button>
+                <output id="elderlySelfVal" class="step-val tabular">0</output>
+                <button id="elderlySelfPlus" type="button" class="step-btn" aria-label="Increase taxpayer/spouse 70+">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="dependentsUnder70Label">Dependents under 70</span>
+              <div class="stepper-ctrl">
+                <button id="depUnder70Minus" type="button" class="step-btn" aria-label="Decrease dependents under 70">−</button>
+                <output id="depUnder70Val" class="step-val tabular">0</output>
+                <button id="depUnder70Plus" type="button" class="step-btn" aria-label="Increase dependents under 70">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="dependents70PlusLabel">Dependents age 70+</span>
+              <div class="stepper-ctrl">
+                <button id="dep70PlusMinus" type="button" class="step-btn" aria-label="Decrease dependents 70+">−</button>
+                <output id="dep70PlusVal" class="step-val tabular">0</output>
+                <button id="dep70PlusPlus" type="button" class="step-btn" aria-label="Increase dependents 70+">+</button>
+              </div>
+            </div>
+
+            <p class="hint-note" data-text="dependentsHint"></p>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="disabilityCountLabel">Disability special deduction</span>
+              <div class="stepper-ctrl">
+                <button id="disabilityMinus" type="button" class="step-btn" aria-label="Decrease disability count">−</button>
+                <output id="disabilityVal" class="step-val tabular">0</output>
+                <button id="disabilityPlus" type="button" class="step-btn" aria-label="Increase disability count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="longTermCareCountLabel">Long-term care</span>
+              <div class="stepper-ctrl">
+                <button id="ltcMinus" type="button" class="step-btn" aria-label="Decrease long-term care count">−</button>
+                <output id="ltcVal" class="step-val tabular">0</output>
+                <button id="ltcPlus" type="button" class="step-btn" aria-label="Increase long-term care count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="preschoolCountLabel">Preschool age ≤6</span>
+              <div class="stepper-ctrl">
+                <button id="preschoolMinus" type="button" class="step-btn" aria-label="Decrease preschool count">−</button>
+                <output id="preschoolVal" class="step-val tabular">0</output>
+                <button id="preschoolPlus" type="button" class="step-btn" aria-label="Increase preschool count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <span class="stepper-label" data-text="tuitionCountLabel">College tuition</span>
+              <div class="stepper-ctrl">
+                <button id="tuitionMinus" type="button" class="step-btn" aria-label="Decrease tuition count">−</button>
+                <output id="tuitionVal" class="step-val tabular">0</output>
+                <button id="tuitionPlus" type="button" class="step-btn" aria-label="Increase tuition count">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fields-grid rent-grid">
+            <label class="num-field" for="rentExpense">
+              <span data-text="rentExpenseLabel">Self-use rent paid</span>
+              <div class="currency-wrap">
+                <span class="currency-prefix" aria-hidden="true">NT$</span>
+                <input id="rentExpense" type="text" inputmode="numeric" autocomplete="off" value="0">
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card input-card">
+          <h2 class="section-title" data-text="secDeductions">3. Standard vs. Itemized Deductions</h2>
+
+          <label class="num-field" for="itemizedDeduction">
+            <span data-text="itemizedLabel">Itemized deduction total</span>
+            <div class="currency-wrap">
+              <span class="currency-prefix" aria-hidden="true">NT$</span>
+              <input id="itemizedDeduction" type="text" inputmode="numeric" autocomplete="off" value="0">
+            </div>
+          </label>
+          <p id="deductionChoiceNote" class="hint-note"></p>
+
+          <details id="itemizedHelper" class="sub-details">
+            <summary data-text="itemizedHelperSummary">Break down itemized deductions (auto-sum)</summary>
+            <div class="fields-grid sub-fields">
+              <label class="num-field" for="itemDonations">
+                <span data-text="itemDonationsLabel">Donations</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemDonations" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemInsurance">
+                <span data-text="itemInsuranceLabel">Personal insurance</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemInsurance" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemMedical">
+                <span data-text="itemMedicalLabel">Medical &amp; childbirth</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemMedical" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemDisaster">
+                <span data-text="itemDisasterLabel">Disaster losses</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemDisaster" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+              <label class="num-field" for="itemMortgage">
+                <span data-text="itemMortgageLabel">Mortgage interest</span>
+                <div class="currency-wrap">
+                  <span class="currency-prefix" aria-hidden="true">NT$</span>
+                  <input id="itemMortgage" type="text" inputmode="numeric" autocomplete="off" value="0">
+                </div>
+              </label>
+            </div>
+            <button id="applyItemizedSumBtn" type="button" class="btn-secondary full-btn" data-text="applyItemizedSumBtn">Apply itemized sum</button>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <h3 data-text="helpOverviewTitle">How it works</h3>
+    <p id="helpOverviewBody" class="guide-p"></p>
+
+    <h3 data-text="helpPrivacyTitle">100% Local &amp; Zero Upload</h3>
+    <p id="helpPrivacyBody" class="guide-p"></p>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=tw-income-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+/**
+ * Pure Taiwan Comprehensive Income Tax & Dividend Optimizer Engine.
+ * Supports 114年度 (2025 income, filed May 2026) and 115年度 (2026 income, filed May 2027).
+ * Zero DOM dependencies so it runs identically in browsers, offline.html, and Node tests.
+ */
+
+const TAX_YEARS = Object.freeze({
+  '114': Object.freeze({
+    id: '114',
+    exemption: 97000,
+    exemption70: 145500,
+    stdSingle: 131000,
+    stdMarried: 262000,
+    salaryCap: 218000,
+    savingsCap: 270000,
+    disability: 218000,
+    tuitionCap: 25000,
+    preschoolFirst: 150000,
+    preschoolExtra: 225000,
+    longTermCare: 180000,
+    rentCap: 180000,
+    basicLiving: 213000,
+    dividendCreditRate: 0.085,
+    dividendCreditCap: 80000,
+    dividendFlatRate: 0.28,
+    wealthExclusionBracketRate: 0.20,
+    amtThreshold: 7500000,
+    brackets: Object.freeze([
+      Object.freeze({ upTo: 590000, rate: 0.05, diff: 0 }),
+      Object.freeze({ upTo: 1330000, rate: 0.12, diff: 41300 }),
+      Object.freeze({ upTo: 2660000, rate: 0.20, diff: 147700 }),
+      Object.freeze({ upTo: 4980000, rate: 0.30, diff: 413700 }),
+      Object.freeze({ upTo: Infinity, rate: 0.40, diff: 911700 })
+    ])
+  }),
+  '115': Object.freeze({
+    id: '115',
+    exemption: 101000,
+    exemption70: 151500,
+    stdSingle: 136000,
+    stdMarried: 272000,
+    salaryCap: 227000,
+    savingsCap: 270000,
+    disability: 227000,
+    tuitionCap: 25000,
+    preschoolFirst: 150000,
+    preschoolExtra: 225000,
+    longTermCare: 180000,
+    rentCap: 180000,
+    basicLiving: 220000,
+    dividendCreditRate: 0.085,
+    dividendCreditCap: 80000,
+    dividendFlatRate: 0.28,
+    wealthExclusionBracketRate: 0.20,
+    amtThreshold: 7500000,
+    brackets: Object.freeze([
+      Object.freeze({ upTo: 610000, rate: 0.05, diff: 0 }),
+      Object.freeze({ upTo: 1380000, rate: 0.12, diff: 42700 }),
+      Object.freeze({ upTo: 2770000, rate: 0.20, diff: 153100 }),
+      Object.freeze({ upTo: 5190000, rate: 0.30, diff: 430100 }),
+      Object.freeze({ upTo: Infinity, rate: 0.40, diff: 949100 })
+    ])
+  })
+});
+
+function nonNegInt(value, max = 999999999) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, Math.round(n));
+}
+
+function defaultTaxState() {
+  return {
+    year: '114',
+    filingStatus: 'single',
+    salary1: 0,
+    salary2: 0,
+    dividend: 0,
+    interest: 0,
+    otherIncome: 0,
+    elderlySelfSpouse: 0,
+    dependentsUnder70: 0,
+    dependents70Plus: 0,
+    disabilityCount: 0,
+    longTermCareCount: 0,
+    preschoolCount: 0,
+    tuitionCount: 0,
+    rentExpense: 0,
+    itemizedDeduction: 0
+  };
+}
+
+function sanitizeTaxState(raw) {
+  const base = defaultTaxState();
+  if (!raw || typeof raw !== 'object') return base;
+  const year = Object.hasOwn(TAX_YEARS, String(raw.year)) ? String(raw.year) : base.year;
+  const filingStatus = raw.filingStatus === 'married' ? 'married' : 'single';
+  const maxElderlySelf = filingStatus === 'married' ? 2 : 1;
+  return {
+    year,
+    filingStatus,
+    salary1: nonNegInt(raw.salary1),
+    salary2: filingStatus === 'married' ? nonNegInt(raw.salary2) : 0,
+    dividend: nonNegInt(raw.dividend),
+    interest: nonNegInt(raw.interest),
+    otherIncome: nonNegInt(raw.otherIncome),
+    elderlySelfSpouse: Math.min(maxElderlySelf, nonNegInt(raw.elderlySelfSpouse, 2)),
+    dependentsUnder70: nonNegInt(raw.dependentsUnder70, 20),
+    dependents70Plus: nonNegInt(raw.dependents70Plus, 20),
+    disabilityCount: nonNegInt(raw.disabilityCount, 20),
+    longTermCareCount: nonNegInt(raw.longTermCareCount, 20),
+    preschoolCount: nonNegInt(raw.preschoolCount, 20),
+    tuitionCount: nonNegInt(raw.tuitionCount, 20),
+    rentExpense: nonNegInt(raw.rentExpense),
+    itemizedDeduction: nonNegInt(raw.itemizedDeduction)
+  };
+}
+
+function computeProgressiveTax(netIncome, brackets) {
+  const taxable = Math.max(0, Math.round(netIncome));
+  for (let i = 0; i < brackets.length; i++) {
+    const b = brackets[i];
+    if (taxable <= b.upTo) {
+      const tax = Math.max(0, Math.round(taxable * b.rate - b.diff));
+      const nextBracketAt = Number.isFinite(b.upTo) ? b.upTo + 1 : null;
+      const roomInBracket = Number.isFinite(b.upTo) ? b.upTo - taxable : null;
+      return {
+        taxable,
+        rate: b.rate,
+        diff: b.diff,
+        tax,
+        bracketIndex: i,
+        nextBracketAt,
+        roomInBracket
+      };
+    }
+  }
+  const last = brackets[brackets.length - 1];
+  return {
+    taxable,
+    rate: last.rate,
+    diff: last.diff,
+    tax: Math.max(0, Math.round(taxable * last.rate - last.diff)),
+    bracketIndex: brackets.length - 1,
+    nextBracketAt: null,
+    roomInBracket: null
+  };
+}
+
+function computePlan({
+  yearSpec,
+  grossIncome,
+  exemptions,
+  totalPersons,
+  standardDeduction,
+  itemizedDeduction,
+  salaryDeduction,
+  savingsDeduction,
+  disabilityDeduction,
+  tuitionDeduction,
+  preschoolDeduction,
+  rawLtcDeduction,
+  rawRentDeduction,
+  forceExcludeWealthDeductions
+}) {
+  const usedItemized = itemizedDeduction > standardDeduction;
+  const chosenDeduction = usedItemized ? itemizedDeduction : standardDeduction;
+  const basicLivingTotal = totalPersons * yearSpec.basicLiving;
+
+  const evalWithWealth = (ltcDed, rentDed) => {
+    const comparisonBase =
+      exemptions +
+      chosenDeduction +
+      savingsDeduction +
+      disabilityDeduction +
+      tuitionDeduction +
+      preschoolDeduction +
+      ltcDed +
+      rentDed;
+    const basicLivingDiff = Math.max(0, basicLivingTotal - comparisonBase);
+    const totalSubtracted =
+      exemptions +
+      chosenDeduction +
+      salaryDeduction +
+      savingsDeduction +
+      disabilityDeduction +
+      tuitionDeduction +
+      preschoolDeduction +
+      ltcDed +
+      rentDed +
+      basicLivingDiff;
+    const netIncome = Math.max(0, grossIncome - totalSubtracted);
+    const prog = computeProgressiveTax(netIncome, yearSpec.brackets);
+    return {
+      comparisonBase,
+      basicLivingDiff,
+      totalSubtracted,
+      netIncome,
+      prog
+    };
+  };
+
+  let ltcDeduction = forceExcludeWealthDeductions ? 0 : rawLtcDeduction;
+  let rentDeduction = forceExcludeWealthDeductions ? 0 : rawRentDeduction;
+  let excludedBy = forceExcludeWealthDeductions && (rawLtcDeduction > 0 || rawRentDeduction > 0) ? 'flat28' : null;
+
+  let evalResult = evalWithWealth(ltcDeduction, rentDeduction);
+
+  // If Plan A (merged) still reaches >= 20% bracket after deducting LTC/Rent, or gross exceeds AMT 7.5M threshold
+  if (!forceExcludeWealthDeductions && (rawLtcDeduction > 0 || rawRentDeduction > 0)) {
+    const hit20 = evalResult.prog.rate >= yearSpec.wealthExclusionBracketRate;
+    const hitAmt = grossIncome > yearSpec.amtThreshold;
+    if (hit20 || hitAmt) {
+      ltcDeduction = 0;
+      rentDeduction = 0;
+      excludedBy = hit20 ? 'rate20' : 'amt750';
+      evalResult = evalWithWealth(0, 0);
+    }
+  }
+
+  return {
+    grossIncome,
+    exemptions,
+    totalPersons,
+    standardDeduction,
+    itemizedDeduction,
+    chosenDeduction,
+    usedItemized,
+    deductionAdvantage: Math.abs(itemizedDeduction - standardDeduction),
+    salaryDeduction,
+    savingsDeduction,
+    disabilityDeduction,
+    tuitionDeduction,
+    preschoolDeduction,
+    rawLtcDeduction,
+    rawRentDeduction,
+    ltcDeduction,
+    rentDeduction,
+    excludedBy,
+    basicLivingTotal,
+    basicLivingDiff: evalResult.basicLivingDiff,
+    comparisonBase: evalResult.comparisonBase,
+    totalSubtracted: evalResult.totalSubtracted,
+    netIncome: evalResult.netIncome,
+    progressive: evalResult.prog
+  };
+}
+
+function calculateTaxComparison(rawInput) {
+  const input = sanitizeTaxState(rawInput);
+  const y = TAX_YEARS[input.year];
+
+  const selfSpouseCount = input.filingStatus === 'married' ? 2 : 1;
+  const elderlySelf = Math.min(input.elderlySelfSpouse, selfSpouseCount);
+  const under70Self = selfSpouseCount - elderlySelf;
+
+  const totalPersons = selfSpouseCount + input.dependentsUnder70 + input.dependents70Plus;
+  const exemptions =
+    (under70Self + input.dependentsUnder70) * y.exemption +
+    (elderlySelf + input.dependents70Plus) * y.exemption70;
+
+  const standardDeduction = input.filingStatus === 'married' ? y.stdMarried : y.stdSingle;
+  const salaryTotal = input.salary1 + input.salary2;
+  const salaryDeduction =
+    Math.min(input.salary1, y.salaryCap) +
+    (input.filingStatus === 'married' ? Math.min(input.salary2, y.salaryCap) : 0);
+
+  const savingsDeduction = Math.min(input.interest, y.savingsCap);
+  const disabilityDeduction = input.disabilityCount * y.disability;
+  const tuitionDeduction = input.tuitionCount * y.tuitionCap;
+  const preschoolDeduction =
+    input.preschoolCount > 0
+      ? y.preschoolFirst + Math.max(0, input.preschoolCount - 1) * y.preschoolExtra
+      : 0;
+
+  const rawLtcDeduction = input.longTermCareCount * y.longTermCare;
+  const rawRentDeduction = Math.min(input.rentExpense, y.rentCap);
+
+  const nonDividendGross = salaryTotal + input.interest + input.otherIncome;
+  const totalGrossWithDiv = nonDividendGross + input.dividend;
+
+  // Plan A: 8.5% Merged Dividend Credit
+  const planADetails = computePlan({
+    yearSpec: y,
+    grossIncome: totalGrossWithDiv,
+    exemptions,
+    totalPersons,
+    standardDeduction,
+    itemizedDeduction: input.itemizedDeduction,
+    salaryDeduction,
+    savingsDeduction,
+    disabilityDeduction,
+    tuitionDeduction,
+    preschoolDeduction,
+    rawLtcDeduction,
+    rawRentDeduction,
+    forceExcludeWealthDeductions: false
+  });
+  const rawCredit = Math.round(input.dividend * y.dividendCreditRate);
+  const dividendCredit = Math.min(rawCredit, y.dividendCreditCap);
+  const creditCapped = rawCredit > y.dividendCreditCap;
+  const netTaxA = planADetails.progressive.tax - dividendCredit;
+
+  // Plan B: 28% Flat Separate Dividend Tax
+  const planBDetails = computePlan({
+    yearSpec: y,
+    grossIncome: nonDividendGross,
+    exemptions,
+    totalPersons,
+    standardDeduction,
+    itemizedDeduction: input.itemizedDeduction,
+    salaryDeduction,
+    savingsDeduction,
+    disabilityDeduction,
+    tuitionDeduction,
+    preschoolDeduction,
+    rawLtcDeduction,
+    rawRentDeduction,
+    forceExcludeWealthDeductions: true
+  });
+  const dividendFlatTax = Math.round(input.dividend * y.dividendFlatRate);
+  const netTaxB = planBDetails.progressive.tax + dividendFlatTax;
+
+  let recommendation = 'tie';
+  if (netTaxA < netTaxB) recommendation = 'merged';
+  else if (netTaxB < netTaxA) recommendation = 'flat28';
+
+  const savings = Math.abs(netTaxA - netTaxB);
+
+  return {
+    year: y.id,
+    yearSpec: y,
+    input,
+    nonDividendGross,
+    totalGrossWithDiv,
+    salaryTotal,
+    recommendation,
+    savings,
+    planA: {
+      ...planADetails,
+      dividend: input.dividend,
+      dividendCredit,
+      creditCapped,
+      netTax: netTaxA
+    },
+    planB: {
+      ...planBDetails,
+      dividend: input.dividend,
+      dividendFlatTax,
+      netTax: netTaxB
+    }
+  };
+}
+
+const TAX_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'starter',
+    state: Object.freeze({
+      year: '114',
+      filingStatus: 'single',
+      salary1: 850000,
+      salary2: 0,
+      dividend: 180000,
+      interest: 12000,
+      otherIncome: 0,
+      elderlySelfSpouse: 0,
+      dependentsUnder70: 0,
+      dependents70Plus: 0,
+      disabilityCount: 0,
+      longTermCareCount: 0,
+      preschoolCount: 0,
+      tuitionCount: 0,
+      rentExpense: 144000,
+      itemizedDeduction: 0
+    })
+  }),
+  Object.freeze({
+    id: 'family',
+    state: Object.freeze({
+      year: '114',
+      filingStatus: 'married',
+      salary1: 1600000,
+      salary2: 950000,
+      dividend: 600000,
+      interest: 35000,
+      otherIncome: 0,
+      elderlySelfSpouse: 0,
+      dependentsUnder70: 2,
+      dependents70Plus: 1,
+      disabilityCount: 0,
+      longTermCareCount: 1,
+      preschoolCount: 1,
+      tuitionCount: 0,
+      rentExpense: 0,
+      itemizedDeduction: 180000
+    })
+  }),
+  Object.freeze({
+    id: 'highDividend',
+    state: Object.freeze({
+      year: '114',
+      filingStatus: 'married',
+      salary1: 3600000,
+      salary2: 1200000,
+      dividend: 3200000,
+      interest: 80000,
+      otherIncome: 0,
+      elderlySelfSpouse: 0,
+      dependentsUnder70: 1,
+      dependents70Plus: 0,
+      disabilityCount: 0,
+      longTermCareCount: 0,
+      preschoolCount: 0,
+      tuitionCount: 1,
+      rentExpense: 0,
+      itemizedDeduction: 310000
+    })
+  })
+]);
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEARS,
+    TAX_PRESETS,
+    defaultTaxState,
+    sanitizeTaxState,
+    computeProgressiveTax,
+    calculateTaxComparison
+  };
+}
+</script>
+<script>
+'use strict';
+
+// (A) 類硬地區限定 App（台灣綜所稅與股利試算，data-region="TW"）：
+// 依 webapp-kit/languages.md 豁免條款，產品內文 UI 提供目標國母語 (zh-TW) 與英文 (en)，其餘語系安全回退至 en。
+const messages = {
+  'en': {
+    name: 'English',
+    appTitle: 'TW Income & Dividend Tax',
+    regionBadge: 'Taiwan Tax Rules · Local Only',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help & settings',
+    close: 'Close',
+
+    verdictLabel: 'Recommended filing option',
+    verdictMerged: '8.5% Merged Credit',
+    verdictFlat28: '28% Separate Flat Tax',
+    verdictTie: 'Both options tie',
+    savingsPrefix: 'Saves ',
+    savingsTie: 'Same tax payable under both options',
+    noTaxHint: 'Zero tax payable & zero refund',
+    payableLabel: 'Tax payable',
+    refundLabel: 'Tax refund',
+    planATitle: '8.5% Merged',
+    planBTitle: '28% Separate',
+    marginalRate: 'Marginal rate',
+    deductionLabel: 'Deduction',
+    deductionStd: 'Standard',
+    deductionItem: 'Itemized',
+    basicLivingShort: 'Basic living diff',
+    excludedNoteFlat28: '28% flat tax disqualifies Long-Term Care & Rent deductions',
+    excludedNoteRate20: '20%+ bracket disqualifies Long-Term Care & Rent deductions',
+    excludedNoteAmt: 'Over NT$7.5M threshold disqualifies Long-Term Care & Rent',
+
+    shareBtn: 'Share result',
+    copySummaryBtn: 'Copy summary',
+    presetBtn: 'Load example',
+    resetBtn: 'Reset',
+    undoBtn: 'Undo',
+    copiedSummary: 'Tax comparison copied.',
+    sharedResult: 'Result shared.',
+    sharedFallback: 'Summary & link copied.',
+    presetLoaded: 'Example loaded: ',
+    presetStarter: 'Renting + Dividends',
+    presetFamily: 'Dual-income + Care & Child',
+    presetHighDividend: 'High-income + Heavy Dividends',
+    resetDone: 'Inputs cleared.',
+
+    secIncome: '1. Income & Filing Status',
+    yearLabel: 'Tax year',
+    year114: '2025 (Filed 2026)',
+    year115: '2026 (Filed 2027)',
+    statusLabel: 'Filing status',
+    statusSingle: 'Single',
+    statusMarried: 'Married (Joint)',
+    salary1Label: 'Taxpayer salary',
+    salary2Label: 'Spouse salary',
+    dividendLabel: 'TW stock dividends',
+    interestLabel: 'Bank interest (auto-deducted up to 270k)',
+    otherIncomeLabel: 'Other taxable income (rent, freelance, etc.)',
+
+    secFamily: '2. Household & Special Deductions',
+    elderlySelfSpouseLabel: 'Taxpayer/spouse age 70+',
+    dependentsUnder70Label: 'Dependents under 70',
+    dependents70PlusLabel: 'Dependents age 70+ (lineal ascendants)',
+    dependentsHint: 'Include all claimed dependents above so exemptions & basic living expense apply accurately.',
+    disabilityCountLabel: 'Disability special deduction (persons)',
+    longTermCareCountLabel: 'Long-term care (persons, 20%/28% excluded)',
+    preschoolCountLabel: 'Preschool age ≤6 (children: 150k / 225k)',
+    tuitionCountLabel: 'College tuition (dependents, 25k each)',
+    rentExpenseLabel: 'Self-use rent paid (no owned home, cap 180k, 20%/28% excluded)',
+
+    secDeductions: '3. Standard vs. Itemized Deductions',
+    itemizedLabel: 'Itemized deduction total (leave 0 to use Standard)',
+    itemizedHelperSummary: 'Break down itemized deductions (auto-sum)',
+    itemDonationsLabel: 'Donations (within statutory caps)',
+    itemInsuranceLabel: 'Personal insurance (max 24k/person; NHI uncapped)',
+    itemMedicalLabel: 'Medical & childbirth expenses',
+    itemDisasterLabel: 'Uninsured disaster losses',
+    itemMortgageLabel: 'Owner-occupied mortgage interest (max 300k minus savings)',
+    applyItemizedSumBtn: 'Apply itemized sum',
+    deductionAppliedStd: 'Using Standard deduction (higher than itemized)',
+    deductionAppliedItem: 'Using Itemized deduction (saves more than standard)',
+
+    secBreakdown: 'Full Step-by-Step Breakdown',
+    rowItem: 'Item',
+    rowGross: 'Gross income',
+    rowExemptions: 'Exemptions',
+    rowDeduction: 'Standard / Itemized',
+    rowSalaryDed: 'Salary deduction',
+    rowSavingsDed: 'Savings & investment',
+    rowDisabilityDed: 'Disability',
+    rowTuitionDed: 'College tuition',
+    rowPreschoolDed: 'Preschool',
+    rowLtcDed: 'Long-term care',
+    rowRentDed: 'Housing rent',
+    rowBasicLivingDiff: 'Basic living expense diff',
+    rowNetIncome: 'Net taxable income',
+    rowProgTax: 'Progressive tax',
+    rowDivCredit: '8.5% dividend credit (cap 80k)',
+    rowDivFlat: '28% dividend flat tax',
+    rowFinalTax: 'Net tax payable / (refund)',
+
+    disclaimerTitle: 'Calculation Notice & Legal Sources',
+    disclaimerBody: 'For local reference only — not formal tax or legal advice. Constants follow Taiwan Ministry of Finance (MOF) 114/115 tax year brackets, exemptions, deductions, Taxpayer Rights Protection Act basic living expense rules, and Income Tax Act §15 (8.5% capped at NT$80,000 vs. 28% separate) and §17 (20%/28% wealth exclusion on LTC & rent). Always verify final figures on the official MOF e-filing system.',
+    shareSummaryHeader: '[Taiwan Income & Dividend Tax Summary]',
+    shareSummaryLink: 'Link',
+    errorRecovery: 'Something went wrong. ',
+    errorResetBtn: 'Reset saved data',
+
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    helpOverviewTitle: 'How it works',
+    helpOverviewBody: 'Enter your salary, Taiwan stock dividends, household dependents, and deductions. The calculator compares **8.5% merged credit (capped at NT$80,000, refundable)** against **28% separate flat tax**, automatically picks the higher of **Standard vs. Itemized**, computes the **Basic Living Expense difference**, and checks **20%/28% wealth exclusion** on Long-Term Care and Rent.',
+    helpPrivacyTitle: '100% Local & Zero Upload',
+    helpPrivacyBody: 'All numbers stay in your **browser’s local storage**. Nothing is uploaded, and share links only encode non-identifying tax figures in the URL hash.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    otherApps: 'More tools by TaiOne ↗',
+    feedback: 'Report issue / suggestion / wish',
+    clear: 'Reset',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.'
+  },
+  'zh-TW': {
+    name: '繁體中文',
+    appTitle: '台灣綜所稅股利試算',
+    regionBadge: '適用台灣稅制 · 本機零上傳',
+    language: '語言',
+    auto: '自動偵測',
+    help: '使用說明與設定',
+    close: '關閉',
+
+    verdictLabel: '最佳股利計稅方案',
+    verdictMerged: '8.5% 合併計稅',
+    verdictFlat28: '28% 分開計稅',
+    verdictTie: '兩方案稅額相同',
+    savingsPrefix: '較划算，可省 ',
+    savingsTie: '合併與分開計稅金額一致',
+    noTaxHint: '免繳稅、無退稅',
+    payableLabel: '應納稅額',
+    refundLabel: '可退稅額',
+    planATitle: '8.5% 合併計稅',
+    planBTitle: '28% 分開計稅',
+    marginalRate: '適用級距',
+    deductionLabel: '扣除方式',
+    deductionStd: '標準扣除額',
+    deductionItem: '列舉扣除額',
+    basicLivingShort: '基本生活費差額',
+    excludedNoteFlat28: '採 28% 分開計稅將觸發排富，長照／房租扣除歸零',
+    excludedNoteRate20: '適用稅率達 20% 以上觸發排富，長照／房租扣除歸零',
+    excludedNoteAmt: '所得逾 750 萬排富門檻，長照／房租扣除歸零',
+
+    shareBtn: '分享試算結果',
+    copySummaryBtn: '複製摘要',
+    presetBtn: '載入範例',
+    resetBtn: '重設',
+    undoBtn: '復原',
+    copiedSummary: '已複製試算摘要。',
+    sharedResult: '已分享試算結果。',
+    sharedFallback: '已複製摘要與試算連結。',
+    presetLoaded: '已載入範例：',
+    presetStarter: '租屋族＋股利',
+    presetFamily: '雙薪家庭＋長照幼兒',
+    presetHighDividend: '高薪＋大額股利',
+    resetDone: '已重設所有試算欄位。',
+
+    secIncome: '1. 所得與申報身分',
+    yearLabel: '課稅年度',
+    year114: '114年度（2026 年 5 月報稅）',
+    year115: '115年度（2027 年 5 月報稅）',
+    statusLabel: '申報身分',
+    statusSingle: '單身申報',
+    statusMarried: '夫妻合併申報',
+    salary1Label: '本人全年薪資收入',
+    salary2Label: '配偶全年薪資收入',
+    dividendLabel: '台灣境內股利所得',
+    interestLabel: '銀行利息所得（自動套用儲蓄投資扣除，上限 27 萬）',
+    otherIncomeLabel: '其他應稅所得（租賃、執行業務、兼職等）',
+
+    secFamily: '2. 扶養人數與特別扣除額',
+    elderlySelfSpouseLabel: '本人／配偶滿 70 歲人數',
+    dependentsUnder70Label: '未滿 70 歲受扶養親屬',
+    dependents70PlusLabel: '滿 70 歲直系尊親屬',
+    dependentsHint: '提醒：若有身心障礙、長照、幼兒或大專子女，請同步計入上方扶養親屬人數以計算免稅額與基本生活費。',
+    disabilityCountLabel: '身心障礙特別扣除人數',
+    longTermCareCountLabel: '長期照顧扣除人數（每人 18 萬，受 20%／28% 排富）',
+    preschoolCountLabel: '6 歲以下幼兒人數（第 1 胎 15 萬、第 2 胎起 22.5 萬）',
+    tuitionCountLabel: '大專院校子女學費人數（每人 2.5 萬）',
+    rentExpenseLabel: '自住房屋租金支出（無自用屋，扣租補後上限 18 萬，受排富）',
+
+    secDeductions: '3. 標準扣除額 vs. 列舉扣除額',
+    itemizedLabel: '列舉扣除額合計（留 0 則自動比較並採用標準扣除額）',
+    itemizedHelperSummary: '分項填寫常見列舉明細（自動加總）',
+    itemDonationsLabel: '捐贈總額（法定限額內）',
+    itemInsuranceLabel: '人身保險費（一般保險每人上限 2.4 萬＋健保費無上限）',
+    itemMedicalLabel: '醫藥及生育費',
+    itemDisasterLabel: '災害損失（未受保險賠償部分）',
+    itemMortgageLabel: '自用住宅購屋借款利息（上限 30 萬，須先扣儲蓄扣除額）',
+    applyItemizedSumBtn: '套用明細加總',
+    deductionAppliedStd: '已自動擇優：採用「標準扣除額」較有利',
+    deductionAppliedItem: '已自動擇優：採用「列舉扣除額」較有利',
+
+    secBreakdown: '完整試算明細對照',
+    rowItem: '計算項目',
+    rowGross: '綜合所得總額',
+    rowExemptions: '免稅額合計',
+    rowDeduction: '一般扣除額（標準／列舉擇優）',
+    rowSalaryDed: '薪資所得特別扣除額',
+    rowSavingsDed: '儲蓄投資特別扣除額',
+    rowDisabilityDed: '身心障礙特別扣除額',
+    rowTuitionDed: '教育學費特別扣除額',
+    rowPreschoolDed: '幼兒學前特別扣除額',
+    rowLtcDed: '長期照顧特別扣除額',
+    rowRentDed: '房屋租金支出特別扣除額',
+    rowBasicLivingDiff: '基本生活費差額（薪資特扣不計入減除）',
+    rowNetIncome: '綜合所得淨額',
+    rowProgTax: '累進稅額',
+    rowDivCredit: '股利 8.5% 可抵減稅額（上限 8 萬）',
+    rowDivFlat: '股利 28% 分開計稅稅額',
+    rowFinalTax: '應納稅額／（可退稅額）',
+
+    disclaimerTitle: '試算依據與免責聲明',
+    disclaimerBody: '本工具僅供本機試算參考，非正式法律或稅務意見。常數依據財政部 114／115 年度綜合所得稅免稅額、扣除額、課稅級距、納稅者權利保護法基本生活費，以及所得稅法第 15 條（股利 8.5% 抵減上限 8 萬元 vs 28% 分開計稅）與第 17 條（長照／房租 20% 與 28% 排富條款）建置；實際申報稅額仍請以財政部電子申報繳稅系統與最新公告為準。',
+    shareSummaryHeader: '【台灣綜所稅股利 8.5% vs 28% 試算摘要】',
+    shareSummaryLink: '試算連結',
+    errorRecovery: '畫面發生未預期錯誤。',
+    errorResetBtn: '重設暫存資料',
+
+    pastTitle: '歷史版本',
+    pastCurrent: '目前版本',
+    pastHint: '開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。',
+    openPast: '開啟',
+    savePast: '下載',
+    pastAll: '顯示全部版本',
+    pastLoading: '載入中…',
+    pastEmpty: '目前沒有可用的舊版。',
+    pastUnavailable: '無法載入。請確認網路連線後重新展開歷史版本。',
+    installApple: '在 Safari 點「分享」→「加入主畫面」→「加入」。',
+    installAndroid: '在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。',
+    download: '下載離線版 HTML',
+    browserUpdates: '連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。',
+    updates: '主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。',
+    downloadHelp: '另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。',
+    fixedVersion: '離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。',
+    helpOverviewTitle: '試算邏輯重點',
+    helpOverviewBody: '輸入薪資、台灣股利、扶養人數與扣除額後，系統會即時比較 **8.5% 合併計稅（上限 8 萬元、可退稅）** 與 **28% 分開計稅**，自動擇優 **標準 vs 列舉扣除額**、計算 **基本生活費差額**，並同步檢核 **長照與房租特別扣除額的 20%／28% 排富條款**。',
+    helpPrivacyTitle: '100% 本機計算、零資料上傳',
+    helpPrivacyBody: '所有試算金額僅保存於你的**瀏覽器本機儲存空間**，絕不上傳伺服器；分享連結也只會把無識別性的數字編碼在網址 `#` 片段中。',
+    author: 'TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。',
+    otherApps: '查看 TaiOne 的其他應用程式 ↗',
+    feedback: '回報問題／建議／敲碗',
+    clear: '重設',
+    checkUpdate: '檢查更新並安裝',
+    checking: '檢查中…',
+    latest: '已是最新版。',
+    updated: '新版已下載，下次開啟時生效。',
+    updateFailed: '更新失敗，請確認連線後再試。'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return;
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : undefined;
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'tw-income-tax.language';
+const stateStorageKey = 'tw-income-tax.state.v1';
+const STATE_SCHEMA_VERSION = 1;
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let toastTimer = 0;
+let undoSnapshot = null;
+let presetIndex = 0;
+let currentLang = 'en';
+
+function showFatalError() {
+  const banner = el('fatalBanner');
+  if (banner) banner.hidden = false;
+}
+
+window.addEventListener('error', showFatalError);
+window.addEventListener('unhandledrejection', showFatalError);
+
+el('errorResetBtn').onclick = () => {
+  try {
+    localStorage.removeItem('archive:tw-income-tax:v001:' + stateStorageKey);
+  } catch {}
+  const banner = el('fatalBanner');
+  if (banner) banner.hidden = true;
+  state = defaultTaxState();
+  syncInputsFromState();
+  renderResults();
+};
+
+function showToast(message, options = {}) {
+  const durationMs = options.durationMs ?? 1900;
+  const allowUndo = Boolean(options.allowUndo);
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (undoBtn) undoBtn.hidden = !allowUndo;
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+  if (undoBtn) undoBtn.hidden = true;
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:tw-income-tax:v001:' + langStorageKey)); } catch {}
+
+el('version').textContent = RELEASE + ' · Beta by TaiOne';
+const activeVerEl = el('activeVersion');
+if (activeVerEl) activeVerEl.textContent = RELEASE + ' · Beta';
+
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function renderBoldText(targetEl, text) {
+  if (!targetEl) return;
+  targetEl.textContent = '';
+  const parts = String(text ?? '').split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      targetEl.appendChild(strong);
+    } else {
+      targetEl.appendChild(document.createTextNode(part));
+    }
+  }
+}
+
+const HASH_KEYS = {
+  y: 'year',
+  s: 'filingStatus',
+  s1: 'salary1',
+  s2: 'salary2',
+  dv: 'dividend',
+  in: 'interest',
+  ot: 'otherIncome',
+  es: 'elderlySelfSpouse',
+  du: 'dependentsUnder70',
+  do: 'dependents70Plus',
+  ds: 'disabilityCount',
+  lt: 'longTermCareCount',
+  ps: 'preschoolCount',
+  tu: 'tuitionCount',
+  rn: 'rentExpense',
+  it: 'itemizedDeduction'
+};
+
+function loadStateFromHash() {
+  if (!location.hash || location.hash.length < 2) return null;
+  try {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const partial = {};
+    let hit = false;
+    for (const [shortKey, stateKey] of Object.entries(HASH_KEYS)) {
+      if (!params.has(shortKey)) continue;
+      hit = true;
+      const val = params.get(shortKey);
+      if (stateKey === 'year' || stateKey === 'filingStatus') partial[stateKey] = val;
+      else partial[stateKey] = Number(val);
+    }
+    return hit ? sanitizeTaxState(partial) : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadStateFromStorage() {
+  try {
+    const raw = localStorage.getItem('archive:tw-income-tax:v001:' + stateStorageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+    return sanitizeTaxState(payload);
+  } catch {
+    return null;
+  }
+}
+
+function saveState(next) {
+  try {
+    localStorage.setItem('archive:tw-income-tax:v001:' + stateStorageKey, JSON.stringify({
+      schemaVersion: STATE_SCHEMA_VERSION,
+      data: next
+    }));
+  } catch {}
+}
+
+let state = loadStateFromHash() || loadStateFromStorage() || defaultTaxState();
+
+const CURRENCY_FIELDS = [
+  'salary1', 'salary2', 'dividend', 'interest', 'otherIncome', 'rentExpense', 'itemizedDeduction'
+];
+const ITEMIZED_PARTS = [
+  'itemDonations', 'itemInsurance', 'itemMedical', 'itemDisaster', 'itemMortgage'
+];
+
+function formatInt(n) {
+  return Math.round(Number(n) || 0).toLocaleString('en-US');
+}
+
+function formatNTD(n) {
+  return 'NT$ ' + formatInt(Math.abs(n));
+}
+
+function parseNumericInput(raw) {
+  const digits = String(raw ?? '').replace(/[^\d]/g, '');
+  if (!digits) return 0;
+  return Math.min(999999999, Number(digits));
+}
+
+function syncInputsFromState() {
+  el('year114Btn').classList.toggle('is-active', state.year === '114');
+  el('year115Btn').classList.toggle('is-active', state.year === '115');
+  el('year114Btn').setAttribute('aria-pressed', String(state.year === '114'));
+  el('year115Btn').setAttribute('aria-pressed', String(state.year === '115'));
+
+  const isMarried = state.filingStatus === 'married';
+  el('statusSingleBtn').classList.toggle('is-active', !isMarried);
+  el('statusMarriedBtn').classList.toggle('is-active', isMarried);
+  el('statusSingleBtn').setAttribute('aria-pressed', String(!isMarried));
+  el('statusMarriedBtn').setAttribute('aria-pressed', String(isMarried));
+  el('salary2Wrap').hidden = !isMarried;
+
+  for (const id of CURRENCY_FIELDS) {
+    const input = el(id);
+    if (!input) continue;
+    if (document.activeElement !== input) {
+      input.value = formatInt(state[id]);
+    }
+  }
+
+  el('elderlySelfVal').textContent = String(state.elderlySelfSpouse);
+  el('depUnder70Val').textContent = String(state.dependentsUnder70);
+  el('dep70PlusVal').textContent = String(state.dependents70Plus);
+  el('disabilityVal').textContent = String(state.disabilityCount);
+  el('ltcVal').textContent = String(state.longTermCareCount);
+  el('preschoolVal').textContent = String(state.preschoolCount);
+  el('tuitionVal').textContent = String(state.tuitionCount);
+}
+
+function renderResults() {
+  const t = messages[currentLang] || messages.en;
+  const res = calculateTaxComparison(state);
+
+  const titleEl = el('verdictTitle');
+  const savingsEl = el('verdictSavings');
+  if (res.recommendation === 'merged') {
+    titleEl.textContent = t.verdictMerged;
+    savingsEl.textContent = t.savingsPrefix + formatNTD(res.savings);
+  } else if (res.recommendation === 'flat28') {
+    titleEl.textContent = t.verdictFlat28;
+    savingsEl.textContent = t.savingsPrefix + formatNTD(res.savings);
+  } else {
+    titleEl.textContent = t.verdictTie;
+    savingsEl.textContent = res.planA.netTax === 0 ? t.noTaxHint : t.savingsTie;
+  }
+
+  el('cardPlanA').classList.toggle('is-winner', res.recommendation !== 'flat28');
+  el('cardPlanB').classList.toggle('is-winner', res.recommendation === 'flat28');
+
+  const rateA = Math.round(res.planA.progressive.rate * 100) + '%';
+  const rateB = Math.round(res.planB.progressive.rate * 100) + '% + 28%';
+  el('rateBadgeA').textContent = rateA;
+  el('rateBadgeB').textContent = rateB;
+
+  const isRefundA = res.planA.netTax < 0;
+  el('taxLabelA').textContent = isRefundA ? t.refundLabel : t.payableLabel;
+  const outA = el('netTaxA');
+  outA.textContent = formatNTD(res.planA.netTax);
+  outA.classList.toggle('is-refund', isRefundA);
+
+  el('taxLabelB').textContent = t.payableLabel;
+  el('netTaxB').textContent = formatNTD(res.planB.netTax);
+
+  el('dedMetaA').textContent =
+    (res.planA.usedItemized ? t.deductionItem : t.deductionStd) +
+    ' · ' + formatNTD(res.planA.chosenDeduction);
+  el('dedMetaB').textContent =
+    (res.planB.usedItemized ? t.deductionItem : t.deductionStd) +
+    ' · ' + formatNTD(res.planB.chosenDeduction);
+
+  el('basicMetaA').textContent = t.basicLivingShort + ': ' + formatNTD(res.planA.basicLivingDiff);
+  el('basicMetaB').textContent = t.basicLivingShort + ': ' + formatNTD(res.planB.basicLivingDiff);
+
+  el('deductionChoiceNote').textContent = res.planA.usedItemized
+    ? t.deductionAppliedItem
+    : t.deductionAppliedStd;
+
+  const notes = [];
+  if (res.planA.excludedBy === 'rate20') notes.push('A: ' + t.excludedNoteRate20);
+  else if (res.planA.excludedBy === 'amt750') notes.push('A: ' + t.excludedNoteAmt);
+  if (res.planB.excludedBy === 'flat28') notes.push('B: ' + t.excludedNoteFlat28);
+
+  const exclEl = el('exclusionNotice');
+  exclEl.hidden = notes.length === 0;
+  exclEl.textContent = notes.join(' / ');
+
+  const rows = [
+    [t.rowGross, formatNTD(res.planA.grossIncome), formatNTD(res.planB.grossIncome)],
+    [t.rowExemptions, formatNTD(res.planA.exemptions), formatNTD(res.planB.exemptions)],
+    [t.rowDeduction, formatNTD(res.planA.chosenDeduction), formatNTD(res.planB.chosenDeduction)],
+    [t.rowSalaryDed, formatNTD(res.planA.salaryDeduction), formatNTD(res.planB.salaryDeduction)],
+    [t.rowSavingsDed, formatNTD(res.planA.savingsDeduction), formatNTD(res.planB.savingsDeduction)],
+    [t.rowDisabilityDed, formatNTD(res.planA.disabilityDeduction), formatNTD(res.planB.disabilityDeduction)],
+    [t.rowTuitionDed, formatNTD(res.planA.tuitionDeduction), formatNTD(res.planB.tuitionDeduction)],
+    [t.rowPreschoolDed, formatNTD(res.planA.preschoolDeduction), formatNTD(res.planB.preschoolDeduction)],
+    [t.rowLtcDed, formatNTD(res.planA.ltcDeduction), formatNTD(res.planB.ltcDeduction)],
+    [t.rowRentDed, formatNTD(res.planA.rentDeduction), formatNTD(res.planB.rentDeduction)],
+    [t.rowBasicLivingDiff, formatNTD(res.planA.basicLivingDiff), formatNTD(res.planB.basicLivingDiff)],
+    [t.rowNetIncome, formatNTD(res.planA.netIncome), formatNTD(res.planB.netIncome)],
+    [t.rowProgTax, formatNTD(res.planA.progressive.tax), formatNTD(res.planB.progressive.tax)],
+    [t.rowDivCredit, '−' + formatNTD(res.planA.dividendCredit), '—'],
+    [t.rowDivFlat, '—', '+' + formatNTD(res.planB.dividendFlatTax)],
+    [
+      t.rowFinalTax,
+      (res.planA.netTax < 0 ? '(' + formatNTD(res.planA.netTax) + ')' : formatNTD(res.planA.netTax)),
+      formatNTD(res.planB.netTax),
+      true
+    ]
+  ];
+
+  const tbody = el('breakdownBody');
+  tbody.textContent = '';
+  for (const [label, valA, valB, isTotal] of rows) {
+    const tr = document.createElement('tr');
+    if (isTotal) tr.className = 'row-total';
+    const td0 = document.createElement('td');
+    td0.textContent = label;
+    const td1 = document.createElement('td');
+    td1.className = 'num';
+    td1.textContent = valA;
+    const td2 = document.createElement('td');
+    td2.className = 'num';
+    td2.textContent = valB;
+    tr.append(td0, td1, td2);
+    tbody.appendChild(tr);
+  }
+}
+
+function updateState(partial) {
+  state = sanitizeTaxState({ ...state, ...partial });
+  saveState(state);
+  syncInputsFromState();
+  renderResults();
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  currentLang = code;
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  renderBoldText(el('helpOverviewBody'), t.helpOverviewBody);
+  renderBoldText(el('helpPrivacyBody'), t.helpPrivacyBody);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'tw-income-tax', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  syncInputsFromState();
+  renderResults();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:tw-income-tax:v001:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:tw-income-tax:v001:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+// Segmented toggles
+el('year114Btn').onclick = () => updateState({ year: '114' });
+el('year115Btn').onclick = () => updateState({ year: '115' });
+el('statusSingleBtn').onclick = () => updateState({ filingStatus: 'single' });
+el('statusMarriedBtn').onclick = () => updateState({ filingStatus: 'married' });
+
+// Currency fields
+for (const id of CURRENCY_FIELDS) {
+  const input = el(id);
+  input.addEventListener('focus', () => {
+    const v = state[id];
+    input.value = v === 0 ? '' : String(v);
+  });
+  input.addEventListener('input', () => {
+    const v = parseNumericInput(input.value);
+    updateState({ [id]: v });
+  });
+  input.addEventListener('blur', () => {
+    input.value = formatInt(state[id]);
+  });
+}
+
+// Itemized breakdown auto-sum helper
+function updateItemizedSumPreview() {
+  let sum = 0;
+  for (const id of ITEMIZED_PARTS) sum += parseNumericInput(el(id).value);
+  return sum;
+}
+for (const id of ITEMIZED_PARTS) {
+  const input = el(id);
+  input.addEventListener('focus', () => {
+    const v = parseNumericInput(input.value);
+    input.value = v === 0 ? '' : String(v);
+  });
+  input.addEventListener('blur', () => {
+    input.value = formatInt(parseNumericInput(input.value));
+  });
+}
+el('applyItemizedSumBtn').onclick = () => {
+  const sum = updateItemizedSumPreview();
+  updateState({ itemizedDeduction: sum });
+  el('itemizedDeduction').value = formatInt(sum);
+};
+
+// Headcount steppers
+function wireStepper(minusId, plusId, key, maxFn) {
+  el(minusId).onclick = () => updateState({ [key]: Math.max(0, state[key] - 1) });
+  el(plusId).onclick = () => {
+    const max = typeof maxFn === 'function' ? maxFn() : 20;
+    updateState({ [key]: Math.min(max, state[key] + 1) });
+  };
+}
+wireStepper('elderlySelfMinus', 'elderlySelfPlus', 'elderlySelfSpouse', () => (state.filingStatus === 'married' ? 2 : 1));
+wireStepper('depUnder70Minus', 'depUnder70Plus', 'dependentsUnder70');
+wireStepper('dep70PlusMinus', 'dep70PlusPlus', 'dependents70Plus');
+wireStepper('disabilityMinus', 'disabilityPlus', 'disabilityCount');
+wireStepper('ltcMinus', 'ltcPlus', 'longTermCareCount');
+wireStepper('preschoolMinus', 'preschoolPlus', 'preschoolCount');
+wireStepper('tuitionMinus', 'tuitionPlus', 'tuitionCount');
+
+function buildShareUrl() {
+  const params = new URLSearchParams();
+  for (const [shortKey, stateKey] of Object.entries(HASH_KEYS)) {
+    const v = state[stateKey];
+    if (v !== 0 && v !== 'single' && v !== '114') params.set(shortKey, String(v));
+  }
+  const base = location.protocol === 'file:' ? 'https://peterkuo.github.io/tw-income-tax/' : location.href.split('#')[0];
+  const qs = params.toString();
+  return qs ? base + '#' + qs : base;
+}
+
+function buildSummaryText(includeUrl) {
+  const t = messages[currentLang] || messages.en;
+  const res = calculateTaxComparison(state);
+  const verdictLine = res.recommendation === 'merged'
+    ? `${t.verdictMerged} (${t.savingsPrefix}${formatNTD(res.savings)})`
+    : res.recommendation === 'flat28'
+      ? `${t.verdictFlat28} (${t.savingsPrefix}${formatNTD(res.savings)})`
+      : t.verdictTie;
+  const taxAStr = res.planA.netTax < 0
+    ? `${t.refundLabel} ${formatNTD(res.planA.netTax)}`
+    : `${t.payableLabel} ${formatNTD(res.planA.netTax)}`;
+  const lines = [
+    t.shareSummaryHeader,
+    `${t.yearLabel}: ${res.year === '115' ? t.year115 : t.year114}`,
+    `${t.verdictLabel}: ${verdictLine}`,
+    `• ${t.planATitle}: ${taxAStr}`,
+    `• ${t.planBTitle}: ${t.payableLabel} ${formatNTD(res.planB.netTax)}`
+  ];
+  if (includeUrl) lines.push(`${t.shareSummaryLink}: ${buildShareUrl()}`);
+  return lines.join('\n');
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+el('copySummaryBtn').onclick = async () => {
+  const t = messages[currentLang] || messages.en;
+  const ok = await copyTextSafe(buildSummaryText(false));
+  if (ok) showToast(t.copiedSummary);
+};
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang] || messages.en;
+  const url = buildShareUrl();
+  const text = buildSummaryText(false);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.appTitle, text, url });
+      showToast(t.sharedResult);
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyTextSafe(buildSummaryText(true));
+  if (ok) showToast(t.sharedFallback);
+};
+
+el('presetBtn').onclick = () => {
+  const t = messages[currentLang] || messages.en;
+  const preset = TAX_PRESETS[presetIndex % TAX_PRESETS.length];
+  presetIndex++;
+  updateState(preset.state);
+  const labelMap = {
+    starter: t.presetStarter,
+    family: t.presetFamily,
+    highDividend: t.presetHighDividend
+  };
+  showToast(t.presetLoaded + (labelMap[preset.id] || preset.id));
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang] || messages.en;
+  undoSnapshot = { ...state };
+  for (const id of ITEMIZED_PARTS) el(id).value = '0';
+  updateState(defaultTaxState());
+  if (location.protocol !== 'file:' && location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  showToast(t.resetDone, { durationMs: 4500, allowUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!undoSnapshot) return;
+  const prev = undoSnapshot;
+  undoSnapshot = null;
+  hideToast();
+  updateState(prev);
+};
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'tw-income-tax-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
