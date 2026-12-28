@@ -21,3 +21,11 @@
 ## 📥 近期收件區
 
 - 2026-12-26：完成 `v001 · Beta` 首版開發與本機驗證，標註「待 GH 發布員統一建倉發布」。
+
+## v003 金額欄位
+
+試算限 0 至 999,999,999 整數元，可分三位千分組。全字串驗證，拒絕正負號、分組不全與小數，停用金額輸出。沿用 R214 失效撤回，股利 12,345 與 12345 同值。稅率依[財政部](https://www.etax.nat.gov.tw/etwmain/alien-tax-service/alien-individual-income-tax/3ARnVgk)。
+
+```knowledge-links
+{"app":"tw-income-tax","domain":"財務／稅務／法規試算","secondary":["稅務"],"families":["docs/KNOWLEDGE-CALC-FINANCE.md"],"links":[]}
+```

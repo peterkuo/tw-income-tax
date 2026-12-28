@@ -911,3 +911,6 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+
+.amount-error { color: #9b2916; line-height: 1.5; overflow-wrap: anywhere }
+input[aria-invalid="true"] { outline: 2px solid #9b2916 }

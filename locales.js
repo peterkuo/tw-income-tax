@@ -33,6 +33,9 @@ const messages = {
     excludedNoteAmt: 'Over NT$7.5M threshold disqualifies Long-Term Care & Rent',
 
     shareBtn: 'Share result',
+    amountPaused: 'Check the highlighted amounts',
+    amountError: 'Use whole NT dollars from 0 to 999,999,999. Example: 12345 or 12,345.',
+    sumError: 'The total cannot exceed NT$999,999,999.',
     copySummaryBtn: 'Copy summary',
     presetBtn: 'Load example',
     resetBtn: 'Reset',
@@ -168,6 +171,9 @@ const messages = {
     excludedNoteAmt: '所得逾 750 萬排富門檻，長照／房租扣除歸零',
 
     shareBtn: '分享試算結果',
+    amountPaused: '請修正標示的金額',
+    amountError: '請填 0 至 999,999,999 的整數元，例如 12345 或 12,345。',
+    sumError: '合計不得超過 999,999,999 元。',
     copySummaryBtn: '複製摘要',
     presetBtn: '載入範例',
     resetBtn: '重設',

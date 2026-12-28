@@ -162,10 +162,60 @@ function formatNTD(n) {
   return 'NT$ ' + formatInt(Math.abs(n));
 }
 
+const invalidAmounts = new Map();
+
 function parseNumericInput(raw) {
-  const digits = String(raw ?? '').replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  return Math.min(999999999, Number(digits));
+  const text = String(raw ?? '');
+  if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(text)) return null;
+  const amount = Number(text.replaceAll(',', ''));
+  return amount <= 999999999 ? amount : null;
+}
+
+function checkAmount(id, value) {
+  const n = parseNumericInput(value);
+  if (n === null) invalidAmounts.set(id, value);
+  else invalidAmounts.delete(id);
+  return n;
+}
+
+function amountBlocked() {
+  return CURRENCY_FIELDS.some(id => invalidAmounts.has(id) &&
+    (id !== 'salary2' || state.filingStatus === 'married'));
+}
+
+function renderAmountErrors(t) {
+  for (const id of [...CURRENCY_FIELDS, ...ITEMIZED_PARTS]) {
+    const input = el(id);
+    let hint = el(id + 'Error');
+    if (!invalidAmounts.has(id)) {
+      hint?.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      continue;
+    }
+    if (!hint) {
+      hint = document.createElement('small');
+      hint.id = id + 'Error';
+      hint.className = 'amount-error';
+      hint.setAttribute('role', 'alert');
+      input.closest('label').append(hint);
+    }
+    hint.textContent = t.amountError;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', hint.id);
+  }
+  const sum = ITEMIZED_PARTS.reduce((n, id) => n + (parseNumericInput(el(id).value) ?? 0), 0);
+  el('sumError').hidden = sum <= 999999999;
+  el('applyItemizedSumBtn').disabled = sum > 999999999 || ITEMIZED_PARTS.some(id => invalidAmounts.has(id));
+  const blocked = amountBlocked();
+  el('shareBtn').disabled = el('copySummaryBtn').disabled = blocked;
+  el('breakdownPanel').hidden = document.querySelector('.compare-grid').hidden = blocked;
+  if (blocked) {
+    el('verdictTitle').textContent = t.amountPaused;
+    for (const id of ['netTaxA','netTaxB','verdictSavings','breakdownBody','exclusionNotice']) el(id).textContent = '';
+    el('exclusionNotice').hidden = true;
+  }
+  return blocked;
 }
 
 function syncInputsFromState() {
@@ -185,7 +235,7 @@ function syncInputsFromState() {
     const input = el(id);
     if (!input) continue;
     if (document.activeElement !== input) {
-      input.value = formatInt(state[id]);
+      input.value = invalidAmounts.get(id) ?? formatInt(state[id]);
     }
   }
 
@@ -199,6 +249,7 @@ function syncInputsFromState() {
 }
 
 function renderResults() {
+  if (renderAmountErrors(messages[currentLang] || messages.en)) return;
   const t = messages[currentLang] || messages.en;
   const res = calculateTaxComparison(state);
 
@@ -299,7 +350,7 @@ function renderResults() {
 
 function updateState(partial) {
   state = sanitizeTaxState({ ...state, ...partial });
-  saveState(state);
+  if (!amountBlocked()) saveState(state);
   syncInputsFromState();
   renderResults();
 }
@@ -350,42 +401,25 @@ el('year115Btn').onclick = () => updateState({ year: '115' });
 el('statusSingleBtn').onclick = () => updateState({ filingStatus: 'single' });
 el('statusMarriedBtn').onclick = () => updateState({ filingStatus: 'married' });
 
-// Currency fields
-for (const id of CURRENCY_FIELDS) {
+// Keep invalid text local to the field. Never derive a tax amount from part of it.
+for (const id of [...CURRENCY_FIELDS, ...ITEMIZED_PARTS]) {
   const input = el(id);
-  input.addEventListener('focus', () => {
-    const v = state[id];
-    input.value = v === 0 ? '' : String(v);
-  });
   input.addEventListener('input', () => {
-    const v = parseNumericInput(input.value);
-    updateState({ [id]: v });
+    const n = checkAmount(id, input.value);
+    if (CURRENCY_FIELDS.includes(id) && n !== null) updateState({ [id]: n });
+    else renderResults();
   });
   input.addEventListener('blur', () => {
-    input.value = formatInt(state[id]);
-  });
-}
-
-// Itemized breakdown auto-sum helper
-function updateItemizedSumPreview() {
-  let sum = 0;
-  for (const id of ITEMIZED_PARTS) sum += parseNumericInput(el(id).value);
-  return sum;
-}
-for (const id of ITEMIZED_PARTS) {
-  const input = el(id);
-  input.addEventListener('focus', () => {
-    const v = parseNumericInput(input.value);
-    input.value = v === 0 ? '' : String(v);
-  });
-  input.addEventListener('blur', () => {
-    input.value = formatInt(parseNumericInput(input.value));
+    const n = parseNumericInput(input.value);
+    if (n !== null) input.value = formatInt(n);
   });
 }
 el('applyItemizedSumBtn').onclick = () => {
-  const sum = updateItemizedSumPreview();
+  const parts = ITEMIZED_PARTS.map(id => parseNumericInput(el(id).value));
+  const sum = parts.reduce((a,b) => a + b, 0);
+  if (parts.includes(null) || sum > 999999999) return;
+  invalidAmounts.delete('itemizedDeduction');
   updateState({ itemizedDeduction: sum });
-  el('itemizedDeduction').value = formatInt(sum);
 };
 
 // Headcount steppers
@@ -461,12 +495,14 @@ async function copyTextSafe(text) {
 }
 
 el('copySummaryBtn').onclick = async () => {
+  if (amountBlocked()) return;
   const t = messages[currentLang] || messages.en;
   const ok = await copyTextSafe(buildSummaryText(false));
   if (ok) showToast(t.copiedSummary);
 };
 
 el('shareBtn').onclick = async () => {
+  if (amountBlocked()) return;
   const t = messages[currentLang] || messages.en;
   const url = buildShareUrl();
   const text = buildSummaryText(false);
@@ -487,6 +523,7 @@ el('presetBtn').onclick = () => {
   const t = messages[currentLang] || messages.en;
   const preset = TAX_PRESETS[presetIndex % TAX_PRESETS.length];
   presetIndex++;
+  for (const id of CURRENCY_FIELDS) invalidAmounts.delete(id);
   updateState(preset.state);
   const labelMap = {
     starter: t.presetStarter,
@@ -498,7 +535,8 @@ el('presetBtn').onclick = () => {
 
 el('resetBtn').onclick = () => {
   const t = messages[currentLang] || messages.en;
-  undoSnapshot = { ...state };
+  undoSnapshot = { state, invalid: new Map(invalidAmounts), parts: ITEMIZED_PARTS.map(id => el(id).value) };
+  invalidAmounts.clear();
   for (const id of ITEMIZED_PARTS) el(id).value = '0';
   updateState(defaultTaxState());
   if (location.protocol !== 'file:' && location.hash) {
@@ -512,7 +550,10 @@ undoBtn.onclick = () => {
   const prev = undoSnapshot;
   undoSnapshot = null;
   hideToast();
-  updateState(prev);
+  invalidAmounts.clear();
+  for (const [id, text] of prev.invalid) invalidAmounts.set(id, text);
+  ITEMIZED_PARTS.forEach((id,i) => { el(id).value = prev.parts[i]; });
+  updateState(prev.state);
 };
 
 translate();
