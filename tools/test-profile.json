@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v005",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "台灣 2026（民國115年度）財政部綜合所得稅免稅額（10.1萬／70歲以上15.15萬）、標準扣除額（13.6萬／27.2萬）、薪資特別扣除額（22.7萬）、基本生活費（22萬）、5%–40% 累進級距、股利 8.5% 合併抵減（上限 8 萬）vs 28% 分開計稅與 114年度比較之桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵盤、手機觸控、zh-TW／en 切換與離線保存",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "tw-income-tax-2026",
+      "name": "台灣 2026（115年度）綜所稅與股利 8.5% vs 28% 即時試算、114年度比較、情境預設、CSV 匯出與 A4 列印",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              360,
+              740
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（最省應納稅額、8.5% vs 28% 省稅差額、適用邊際稅率）與完整明細",
+          "fallback": "保留完整欄位輸入、四組情境預設與純文字複製區",
+          "reason": "行動裝置快速核對 2026（115年度）財政部新制免稅額、級距與股利報稅最省方案"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              740,
+              360
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "橫向檢視後無水平捲軸或遮擋，所有互動熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "1280×800 左欄輸入右欄結果一屏收斂，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對台灣 115年度（2026）綜所稅級距、基本生活費差額、股利二擇一比較與 A4 列印存檔"
+        }
+      ]
+    }
+  ]
+}

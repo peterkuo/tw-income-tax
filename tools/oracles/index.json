@@ -1,0 +1,1316 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "tw-income-tax",
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,000,000",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "464000",
+          464000
+        ],
+        [
+          "1000000",
+          1000000
+        ],
+        [
+          "100000000",
+          100000000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000.5",
+          null
+        ]
+      ],
+      "basis": "TW-INCOME-TAX: Exact whole-TWD integer parser (0..100000000, ungrouped, unsigned, 0 decimal places)"
+    },
+    "fields": {
+      "grossSalaryField": {
+        "field": "grossSalaryTwd",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1000000",
+          27920
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100000001",
+            null
+          ],
+          [
+            "1,000,000",
+            null
+          ],
+          [
+            "1000000.5",
+            null
+          ]
+        ],
+        "basis": "Primary annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "spouseSalaryField": {
+        "field": "spouseSalaryTwd",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "0",
+          27920
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100000001",
+            null
+          ],
+          [
+            "500,000",
+            null
+          ],
+          [
+            "500000.5",
+            null
+          ]
+        ],
+        "basis": "Spouse annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "dividendField": {
+        "field": "dividendTwd",
+        "outputId": "dividendCreditTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "180000",
+          15300
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100000001",
+            null
+          ],
+          [
+            "180,000",
+            null
+          ],
+          [
+            "180000.5",
+            null
+          ]
+        ],
+        "basis": "Domestic dividend income in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "dependentsUnder70Field": {
+        "field": "dependentsUnder70",
+        "outputId": "exemptionsTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2",
+          303000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "11",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ]
+        ],
+        "basis": "Dependents under age 70 (integer 0..10)"
+      },
+      "dependents70PlusField": {
+        "field": "dependents70Plus",
+        "outputId": "exemptionsTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1",
+          252500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "11",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ]
+        ],
+        "basis": "Dependents age 70+ (integer 0..10)"
+      },
+      "taxYearField": {
+        "field": "taxYear",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2025",
+          31480
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "2024",
+            null
+          ],
+          [
+            "115",
+            null
+          ]
+        ],
+        "basis": "Tax year enum (2026 = 115年度 default; 2025 = 114年度 comparison)"
+      },
+      "filingStatusField": {
+        "field": "filingStatus",
+        "outputId": "stdDeductionTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "married",
+          272000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "head",
+            null
+          ],
+          [
+            "joint",
+            null
+          ]
+        ],
+        "basis": "Filing status enum (single / married)"
+      }
+    },
+    "boundaries": {
+      "bracket1To2Cliff2026": {
+        "field": "grossSalaryTwd",
+        "outputId": "marginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "893999",
+          500
+        ],
+        "at": [
+          "894000",
+          500
+        ],
+        "after": [
+          "894001",
+          1200
+        ],
+        "basis": "With default dividend 180k (ded 464k): salary 894,000 -> net 610,000 exact (5% = 500 bps); 894,001 -> net 610,001 (12% = 1200 bps)"
+      },
+      "dividendCreditCapCliff": {
+        "field": "dividendTwd",
+        "outputId": "dividendCreditTwd",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "941170",
+          79999
+        ],
+        "at": [
+          "941177",
+          80000
+        ],
+        "after": [
+          "1000000",
+          80000
+        ],
+        "basis": "8.5% dividend credit cap NT$80,000: 941,170*0.085=79,999; 941,177*0.085=80,000.045 capped at 80,000"
+      },
+      "bracket3To4Cliff2026": {
+        "field": "grossSalaryTwd",
+        "outputId": "marginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "3053999",
+          2000
+        ],
+        "at": [
+          "3054000",
+          2000
+        ],
+        "after": [
+          "3054001",
+          3000
+        ],
+        "basis": "With default dividend 180k (ded 464k): salary 3,054,000 -> net 2,770,000 exact (20% = 2000 bps); 3,054,001 -> net 2,770,001 (30% = 3000 bps)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "464000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "exemptionsTwd": 101000,
+        "stdDeductionTwd": 136000,
+        "salaryDeductionTwd": 227000,
+        "basicLivingDiffTwd": 0,
+        "totalDeductionsTwd": 464000,
+        "netIncomeMergedTwd": 0,
+        "progTaxATwd": 0,
+        "optimalNetTaxTwd": 0,
+        "marginalRateBps": 0,
+        "effectiveRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: 2026 Single tax-free floor NT$464,000 (div 0) — 101k+136k+227k=464k -> Net 0 -> Tax NT$0"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1074000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 610000,
+        "progTaxATwd": 30500,
+        "optimalNetTaxTwd": 30500,
+        "marginalRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: 2026 Net taxable NT$610,000 exact (5% top) — 1,074,000-464,000=610,000; 610,000*5%=30,500"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1464000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 1000000,
+        "progTaxATwd": 77300,
+        "optimalNetTaxTwd": 77300,
+        "marginalRateBps": 1200
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: 2026 Net taxable NT$1,000,000 (12% bracket) — 1,000,000*12%-42,700=77,300"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "2464000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 2000000,
+        "progTaxATwd": 246900,
+        "optimalNetTaxTwd": 246900,
+        "marginalRateBps": 2000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: 2026 Net taxable NT$2,000,000 (20% bracket) — 2,000,000*20%-153,100=246,900"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "6464000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 6000000,
+        "progTaxATwd": 1450900,
+        "optimalNetTaxTwd": 1450900,
+        "marginalRateBps": 4000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 2026 Net taxable NT$6,000,000 (40% bracket) — 6,000,000*40%-949,100=1,450,900"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "5000000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "2000000",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 6536000,
+        "progTaxATwd": 1665300,
+        "dividendCreditTwd": 80000,
+        "netTaxPlanATwd": 1585300,
+        "netIncomeSepTwd": 4536000,
+        "progTaxBTwd": 930700,
+        "dividendFlatTaxTwd": 560000,
+        "netTaxPlanBTwd": 1490700,
+        "preferFlat28": true,
+        "optimalNetTaxTwd": 1490700,
+        "dividendSavingsTwd": 94600,
+        "marginalRateBps": 3000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6: 2026 High-income dividend split (5M sal + 2M div -> Flat 28% wins) — Plan A 1,585,300 vs Plan B 1,490,700 -> Flat 28% saves NT$94,600"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1000000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "180000",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "grossMergedTwd": 1180000,
+        "netIncomeMergedTwd": 716000,
+        "progTaxATwd": 43220,
+        "dividendCreditTwd": 15300,
+        "netTaxPlanATwd": 27920,
+        "netIncomeSepTwd": 536000,
+        "progTaxBTwd": 26800,
+        "dividendFlatTaxTwd": 50400,
+        "netTaxPlanBTwd": 77200,
+        "preferFlat28": false,
+        "optimalNetTaxTwd": 27920,
+        "dividendSavingsTwd": 49280,
+        "marginalRateBps": 1200,
+        "effectiveRateBps": 237
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Default scenario: Single 1M salary + 180k dividend (8.5% wins) — Plan A 27,920 vs Plan B 77,200 -> Merged 8.5% saves NT$49,280"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "0",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "grossMergedTwd": 0,
+        "netIncomeMergedTwd": 0,
+        "optimalNetTaxTwd": 0,
+        "marginalRateBps": 0,
+        "effectiveRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Zero income: salary 0, div 0 — Zero income yields NT$0 tax and 0 bps rates"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "464001",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 1,
+        "progTaxATwd": 0,
+        "optimalNetTaxTwd": 0,
+        "marginalRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Floor + 1 TWD: salary 464,001, div 0 (rounds to 0) — Net 1 * 5% = 0.05 -> rounds HALF_UP to 0"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "464010",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 10,
+        "progTaxATwd": 1,
+        "optimalNetTaxTwd": 1,
+        "marginalRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Floor + 10 TWD: salary 464,010, div 0 (HALF_UP rounds 0.50 -> 1) — Net 10 * 5% = 0.50 -> rounds HALF_UP to 1"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1074001",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 610001,
+        "progTaxATwd": 30500,
+        "optimalNetTaxTwd": 30500,
+        "marginalRateBps": 1200
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 1->2 cliff: net 610,001 (12% bracket) — 610,001*12%-42,700=30,500.12 -> 30,500; 12%"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1844000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 1380000,
+        "progTaxATwd": 122900,
+        "optimalNetTaxTwd": 122900,
+        "marginalRateBps": 1200
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 2 top: net 1,380,000 exact (12%) — 1,380,000*12%-42,700=122,900"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1844001",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 1380001,
+        "progTaxATwd": 122900,
+        "optimalNetTaxTwd": 122900,
+        "marginalRateBps": 2000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 2->3 cliff: net 1,380,001 (20%) — 1,380,001*20%-153,100=122,900.20 -> 122,900; 20%"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "3234000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 2770000,
+        "progTaxATwd": 400900,
+        "optimalNetTaxTwd": 400900,
+        "marginalRateBps": 2000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 3 top: net 2,770,000 exact (20%) — 2,770,000*20%-153,100=400,900"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "3234001",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 2770001,
+        "progTaxATwd": 400900,
+        "optimalNetTaxTwd": 400900,
+        "marginalRateBps": 3000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 3->4 cliff: net 2,770,001 (30%) — 2,770,001*30%-430,100=400,900.30 -> 400,900; 30%"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "5654000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 5190000,
+        "progTaxATwd": 1126900,
+        "optimalNetTaxTwd": 1126900,
+        "marginalRateBps": 3000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 4 top: net 5,190,000 exact (30%) — 5,190,000*30%-430,100=1,126,900"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "5654001",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 5190001,
+        "progTaxATwd": 1126900,
+        "optimalNetTaxTwd": 1126900,
+        "marginalRateBps": 4000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Bracket 4->5 cliff: net 5,190,001 (40%) — 5,190,001*40%-949,100=1,126,900.40 -> 1,126,900; 40%"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "150000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "salaryDeductionTwd": 150000,
+        "totalDeductionsTwd": 387000,
+        "netIncomeMergedTwd": 0,
+        "optimalNetTaxTwd": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Partial salary special deduction: salary 150,000 < 227,000 cap — min(150k, 227k)=150k; totalDed=387k"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "227000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "salaryDeductionTwd": 227000,
+        "totalDeductionsTwd": 464000,
+        "netIncomeMergedTwd": 0,
+        "optimalNetTaxTwd": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Exact salary special deduction cap: salary 227,000 — min(227k, 227k)=227k; totalDed=464k"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "0",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "500000",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 263000,
+        "progTaxATwd": 13150,
+        "dividendCreditTwd": 42500,
+        "netTaxPlanATwd": -29350,
+        "netTaxPlanBTwd": 140000,
+        "preferFlat28": false,
+        "optimalNetTaxTwd": -29350,
+        "dividendSavingsTwd": 169350,
+        "effectiveRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Pure dividend refundable tax credit (negative net tax) — Prog 13,150 - Credit 42,500 = -29,350 refund"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "0",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "941170",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "dividendCreditTwd": 79999,
+        "netIncomeMergedTwd": 704170,
+        "progTaxATwd": 41800,
+        "netTaxPlanATwd": -38199,
+        "optimalNetTaxTwd": -38199
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Dividend 8.5% credit just under NT$80,000 cap (941,170) — 941,170*8.5%=79,999.45 -> 79,999"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "0",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "941177",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "dividendCreditTwd": 80000,
+        "netIncomeMergedTwd": 704177,
+        "progTaxATwd": 41801,
+        "netTaxPlanATwd": -38199,
+        "optimalNetTaxTwd": -38199
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Dividend 8.5% credit hits NT$80,000 cap (941,177) — 941,177*8.5%=80,000.045 -> capped at 80,000"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "married",
+        "grossSalaryTwd": "1200000",
+        "spouseSalaryTwd": "800000",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "exemptionsTwd": 202000,
+        "stdDeductionTwd": 272000,
+        "salaryDeductionTwd": 454000,
+        "basicLivingDiffTwd": 0,
+        "totalDeductionsTwd": 928000,
+        "netIncomeMergedTwd": 1072000,
+        "optimalNetTaxTwd": 85940
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Married dual earner, 0 dependents (1.2M + 800k, div 0) — 2M - 928k = 1,072,000; 1,072,000*12%-42,700=85,940"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "married",
+        "grossSalaryTwd": "1600000",
+        "spouseSalaryTwd": "950000",
+        "dividendTwd": "600000",
+        "dependentsUnder70": "2",
+        "dependents70Plus": "1"
+      },
+      "expected": {
+        "exemptionsTwd": 555500,
+        "stdDeductionTwd": 272000,
+        "salaryDeductionTwd": 454000,
+        "basicLivingDiffTwd": 272500,
+        "totalDeductionsTwd": 1554000,
+        "netIncomeMergedTwd": 1596000,
+        "progTaxATwd": 166100,
+        "dividendCreditTwd": 51000,
+        "netTaxPlanATwd": 115100,
+        "netTaxPlanBTwd": 244820,
+        "preferFlat28": false,
+        "optimalNetTaxTwd": 115100,
+        "dividendSavingsTwd": 129720
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Married family preset (5 persons, basic living diff + 70+ dep) — Basic living 1,100k - 827.5k = 272.5k diff; Plan A 115,100 vs Plan B 244,820"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1000000",
+        "spouseSalaryTwd": "500000",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "grossMergedTwd": 1000000,
+        "salaryDeductionTwd": 227000,
+        "netIncomeMergedTwd": 536000,
+        "optimalNetTaxTwd": 26800
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Single ignores non-zero spouseSalaryTwd cleanly — Single filing ignores spouseSalaryTwd=500,000"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1000000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "2",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "exemptionsTwd": 303000,
+        "basicLivingDiffTwd": 221000,
+        "totalDeductionsTwd": 887000,
+        "netIncomeMergedTwd": 113000,
+        "optimalNetTaxTwd": 5650
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Single + 2 dependents under 70 (basic living diff 221,000) — 3*220k=660k - (303k+136k)=221k diff; net 113k -> 5,650"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1000000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "1"
+      },
+      "expected": {
+        "exemptionsTwd": 252500,
+        "basicLivingDiffTwd": 51500,
+        "totalDeductionsTwd": 667000,
+        "netIncomeMergedTwd": 333000,
+        "optimalNetTaxTwd": 16650
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 Single + 1 dependent age 70+ (151,500 exemption + basic living diff 51,500) — 101k+151.5k=252.5k; 440k-388.5k=51.5k diff; net 333k -> 16,650"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "446000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "exemptionsTwd": 97000,
+        "stdDeductionTwd": 131000,
+        "salaryDeductionTwd": 218000,
+        "totalDeductionsTwd": 446000,
+        "netIncomeMergedTwd": 0,
+        "optimalNetTaxTwd": 0
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) Comparison: Single tax-free floor NT$446,000 — 114年度: 97k+131k+218k=446k -> Net 0"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "464000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 18000,
+        "optimalNetTaxTwd": 900,
+        "marginalRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) vs 2026 at NT$464,000: 114年度 owes NT$900 (vs NT$0 in 115年度) — 114年度: 464k-446k=18k * 5% = 900"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1036000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 590000,
+        "optimalNetTaxTwd": 29500,
+        "marginalRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) Bracket 1 top NT$590,000 exact — 114年度: 590,000 * 5% = 29,500"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1446000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 1000000,
+        "optimalNetTaxTwd": 78700,
+        "marginalRateBps": 1200
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) Net 1,000,000 -> NT$78,700 (vs NT$77,300 in 2026) — 114年度: 1,000,000*12%-41,300=78,700"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "6446000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "0",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 6000000,
+        "optimalNetTaxTwd": 1488300,
+        "marginalRateBps": 4000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) Net 6,000,000 -> NT$1,488,300 (vs NT$1,450,900 in 2026) — 114年度: 6,000,000*40%-911,700=1,488,300"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2025",
+        "filingStatus": "single",
+        "grossSalaryTwd": "1000000",
+        "spouseSalaryTwd": "0",
+        "dividendTwd": "180000",
+        "dependentsUnder70": "0",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "netIncomeMergedTwd": 734000,
+        "progTaxATwd": 46780,
+        "netTaxPlanATwd": 31480,
+        "netTaxPlanBTwd": 78100,
+        "preferFlat28": false,
+        "optimalNetTaxTwd": 31480,
+        "dividendSavingsTwd": 46620
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2025 (114年度) Default scenario (1M sal + 180k div -> NT$31,480 vs NT$27,920 in 2026) — 114年度: 734k*12%-41,300=46,780 - 15,300 = 31,480"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "tw-mof-iit-2026",
+      "input": {
+        "taxYear": "2026",
+        "filingStatus": "married",
+        "grossSalaryTwd": "3600000",
+        "spouseSalaryTwd": "1200000",
+        "dividendTwd": "3200000",
+        "dependentsUnder70": "1",
+        "dependents70Plus": "0"
+      },
+      "expected": {
+        "exemptionsTwd": 303000,
+        "stdDeductionTwd": 272000,
+        "basicLivingDiffTwd": 85000,
+        "totalDeductionsTwd": 1114000,
+        "netIncomeMergedTwd": 6886000,
+        "netTaxPlanATwd": 1725300,
+        "netIncomeSepTwd": 3686000,
+        "netTaxPlanBTwd": 1571700,
+        "preferFlat28": true,
+        "optimalNetTaxTwd": 1571700,
+        "dividendSavingsTwd": 153600,
+        "marginalRateBps": 3000
+      },
+      "sourceRefs": [
+        "https://www.dot.gov.tw/"
+      ],
+      "derivation": [
+        "2026 High-income Married Joint + 3.2M dividend (Flat 28% saves NT$153,600) — Plan A 1,725,300 vs Plan B 1,571,700 -> Flat 28% saves NT$153,600"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "1,000,000",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "464000",
+        464000
+      ],
+      [
+        "1000000",
+        1000000
+      ],
+      [
+        "100000000",
+        100000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "1000.5",
+        null
+      ]
+    ],
+    "basis": "TW-INCOME-TAX: Exact whole-TWD integer parser (0..100000000, ungrouped, unsigned, 0 decimal places)"
+  },
+  "fields": {
+    "grossSalaryField": {
+      "field": "grossSalaryTwd",
+      "outputId": "optimalNetTaxTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000000",
+        27920
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000001",
+          null
+        ],
+        [
+          "1,000,000",
+          null
+        ],
+        [
+          "1000000.5",
+          null
+        ]
+      ],
+      "basis": "Primary annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+    },
+    "spouseSalaryField": {
+      "field": "spouseSalaryTwd",
+      "outputId": "optimalNetTaxTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "0",
+        27920
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000001",
+          null
+        ],
+        [
+          "500,000",
+          null
+        ],
+        [
+          "500000.5",
+          null
+        ]
+      ],
+      "basis": "Spouse annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+    },
+    "dividendField": {
+      "field": "dividendTwd",
+      "outputId": "dividendCreditTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "180000",
+        15300
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000001",
+          null
+        ],
+        [
+          "180,000",
+          null
+        ],
+        [
+          "180000.5",
+          null
+        ]
+      ],
+      "basis": "Domestic dividend income in TWD (0..100000000, ungrouped whole NTD)"
+    },
+    "dependentsUnder70Field": {
+      "field": "dependentsUnder70",
+      "outputId": "exemptionsTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        303000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Dependents under age 70 (integer 0..10)"
+    },
+    "dependents70PlusField": {
+      "field": "dependents70Plus",
+      "outputId": "exemptionsTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1",
+        252500
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Dependents age 70+ (integer 0..10)"
+    },
+    "taxYearField": {
+      "field": "taxYear",
+      "outputId": "optimalNetTaxTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2025",
+        31480
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2024",
+          null
+        ],
+        [
+          "115",
+          null
+        ]
+      ],
+      "basis": "Tax year enum (2026 = 115年度 default; 2025 = 114年度 comparison)"
+    },
+    "filingStatusField": {
+      "field": "filingStatus",
+      "outputId": "stdDeductionTwd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "married",
+        272000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "head",
+          null
+        ],
+        [
+          "joint",
+          null
+        ]
+      ],
+      "basis": "Filing status enum (single / married)"
+    }
+  },
+  "boundaries": {
+    "bracket1To2Cliff2026": {
+      "field": "grossSalaryTwd",
+      "outputId": "marginalRateBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "893999",
+        500
+      ],
+      "at": [
+        "894000",
+        500
+      ],
+      "after": [
+        "894001",
+        1200
+      ],
+      "basis": "With default dividend 180k (ded 464k): salary 894,000 -> net 610,000 exact (5% = 500 bps); 894,001 -> net 610,001 (12% = 1200 bps)"
+    },
+    "dividendCreditCapCliff": {
+      "field": "dividendTwd",
+      "outputId": "dividendCreditTwd",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "941170",
+        79999
+      ],
+      "at": [
+        "941177",
+        80000
+      ],
+      "after": [
+        "1000000",
+        80000
+      ],
+      "basis": "8.5% dividend credit cap NT$80,000: 941,170*0.085=79,999; 941,177*0.085=80,000.045 capped at 80,000"
+    },
+    "bracket3To4Cliff2026": {
+      "field": "grossSalaryTwd",
+      "outputId": "marginalRateBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "3053999",
+        2000
+      ],
+      "at": [
+        "3054000",
+        2000
+      ],
+      "after": [
+        "3054001",
+        3000
+      ],
+      "basis": "With default dividend 180k (ded 464k): salary 3,054,000 -> net 2,770,000 exact (20% = 2000 bps); 3,054,001 -> net 2,770,001 (30% = 3000 bps)"
+    }
+  }
+}

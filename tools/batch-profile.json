@@ -1,0 +1,79 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "TW-INCOME-TAX: Exact whole-TWD integer parser (0..100000000, ungrouped, unsigned, 0 decimal places)",
+      "regional": true
+    },
+    "grossSalaryField": {
+      "kind": "field",
+      "basis": "Primary annual gross salary in TWD (0..100000000, ungrouped whole NTD)",
+      "regional": true
+    },
+    "spouseSalaryField": {
+      "kind": "field",
+      "basis": "Spouse annual gross salary in TWD (0..100000000, ungrouped whole NTD)",
+      "regional": true
+    },
+    "dividendField": {
+      "kind": "field",
+      "basis": "Domestic dividend income in TWD (0..100000000, ungrouped whole NTD)",
+      "regional": true
+    },
+    "dependentsUnder70Field": {
+      "kind": "field",
+      "basis": "Dependents under age 70 (integer 0..10)",
+      "regional": true
+    },
+    "dependents70PlusField": {
+      "kind": "field",
+      "basis": "Dependents age 70+ (integer 0..10)",
+      "regional": true
+    },
+    "taxYearField": {
+      "kind": "field",
+      "basis": "Tax year enum (2026 = 115年度 default; 2025 = 114年度 comparison)",
+      "regional": true
+    },
+    "filingStatusField": {
+      "kind": "field",
+      "basis": "Filing status enum (single / married)",
+      "regional": true
+    },
+    "bracket1To2Cliff2026": {
+      "kind": "boundary",
+      "basis": "With default dividend 180k (ded 464k): salary 894,000 -> net 610,000 exact (5% = 500 bps); 894,001 -> net 610,001 (12% = 1200 bps)",
+      "regional": true
+    },
+    "dividendCreditCapCliff": {
+      "kind": "boundary",
+      "basis": "8.5% dividend credit cap NT$80,000: 941,170*0.085=79,999; 941,177*0.085=80,000.045 capped at 80,000",
+      "regional": true
+    },
+    "bracket3To4Cliff2026": {
+      "kind": "boundary",
+      "basis": "With default dividend 180k (ded 464k): salary 3,054,000 -> net 2,770,000 exact (20% = 2000 bps); 3,054,001 -> net 2,770,001 (30% = 3000 bps)",
+      "regional": true
+    }
+  }
+}

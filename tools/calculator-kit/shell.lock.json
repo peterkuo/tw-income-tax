@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "tw-income-tax",
+  "defaultLang": "zh-TW",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "30b9eb52bc7d0d56d875e2a3de9e4feb0daa8cda8b7b05fc1a0dc53581db27c4",
+    "site.js": "86930036b88c0178b2aba3a2a81109ca8204f1ea832756201fdd6ebf70b89ffc",
+    "download.js": "31b29de0f6877dffcf6ea2cc94b44e6157c58d4160d547255567783f2114dae3",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

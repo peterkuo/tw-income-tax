@@ -1,4 +1,4 @@
-// Minimal MUJI-inspired geometric % & ledger icon for tw-income-tax.
+// Taiwan 2026 Income Tax & Dividend Optimizer emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -12,38 +12,22 @@ function chunk(type, data) {
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
 }
 
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len2 = dx * dx + dy * dy;
-  if (len2 === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
 mkdirSync('icons', { recursive: true });
 for (const n of [180, 192, 512]) {
   const data = Buffer.alloc((n * 3 + 1) * n);
-  const cx1 = n * 0.34, cy1 = n * 0.34;
-  const cx2 = n * 0.66, cy2 = n * 0.66;
-  const ringR = n * 0.105;
-  const ringW = n * 0.036;
-  const barW = n * 0.038;
-  const pad = n * 0.14;
-
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      const px = x + 0.5;
-      const py = y + 0.5;
-      // Subtle paper border frame + crisp geometric % mark
-      const inFrame =
-        (px >= pad && px <= n - pad && py >= pad && py <= n - pad) &&
-        (px <= pad + n * 0.022 || px >= n - pad - n * 0.022 || py <= pad + n * 0.022 || py >= n - pad - n * 0.022);
-      const dSlash = distToSegment(px, py, n * 0.28, n * 0.72, n * 0.72, n * 0.28);
-      const dRing1 = Math.abs(Math.hypot(px - cx1, py - cy1) - ringR);
-      const dRing2 = Math.abs(Math.hypot(px - cx2, py - cy2) - ringR);
-      const ink = inFrame || dSlash < barW || dRing1 < ringW || dRing2 < ringW;
-      data.writeUIntBE(ink ? 0xf5f3ec : 0x345747, y * (n * 3 + 1) + 1 + x * 3, 3);
+      const nx = (x + 0.5) / n - 0.5;
+      const ny = (y + 0.5) / n - 0.5;
+      const inCard = Math.abs(nx) <= 0.34 && Math.abs(ny) <= 0.34;
+      const inInner = Math.abs(nx) <= 0.29 && Math.abs(ny) <= 0.29;
+      const bar1 = nx >= -0.20 && nx <= 0.20 && ny >= -0.17 && ny <= -0.10;
+      const bar2 = nx >= -0.20 && nx <= 0.08 && ny >= -0.02 && ny <= 0.05;
+      const bar3 = nx >= -0.20 && nx <= 0.20 && ny >= 0.13 && ny <= 0.20;
+      let color = 0x0f766e; // WCAG-AA deep teal background
+      if (inCard && !inInner) color = 0xf0fdfa; // crisp light teal border frame
+      else if (bar1 || bar2 || bar3) color = 0xffffff; // clean ledger bars
+      data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }
   const png = Buffer.concat([

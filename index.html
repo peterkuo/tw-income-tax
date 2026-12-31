@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-TW" data-region="TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="台灣 2026（115年度）綜合所得稅與股利 8.5% 合併抵減（上限 8 萬）vs 28% 分開計稅離線試算：免稅額 10.1 萬、標扣 13.6/27.2 萬、薪扣 22.7 萬、基本生活費 22 萬與 5%–40% 新制級距。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Taiwan Income &amp; Dividend Tax">
-  <meta property="og:description" content="100% local Taiwan income tax &amp; dividend optimizer comparing 8.5% credit vs 28% flat tax, standard vs itemized deductions, and basic living expense difference.">
-  <title>Taiwan Income &amp; Dividend Tax</title>
+  <meta property="og:title" content="台灣綜所稅股利 8.5% vs 28% 試算">
+  <meta property="og:description" content="Offline Taiwan 2026 (115年度) individual income tax &amp; dividend 8.5% credit vs 28% flat tax optimizer with 114年度 comparison.">
+  <title>台灣綜所稅股利 8.5% vs 28% 試算（2026 / 115年度）</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
-  <script defer src="./tax-engine.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,354 +29,209 @@
   <!-- /web:head -->
 </head>
 <body>
-  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
-    <span data-text="errorRecovery">Something went wrong.</span>
-    <button id="errorResetBtn" type="button" data-text="errorResetBtn">Reset saved data</button>
-  </div>
-
-  <main>
-    <header class="app-header">
-      <div class="title-group">
-        <strong id="appTitle" data-text="appTitle">TW Income &amp; Dividend Tax</strong>
-        <span class="region-pill" data-text="regionBadge">Taiwan Tax Rules · Local Only</span>
+  <a class="skip-link" href="#main" data-text="skipToMain">跳至試算表</a>
+  <main id="main">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 8h10M7 12h6M7 16h10" fill="none"></path>
+          </svg>
+          <strong data-text="appName">台灣綜所稅股利 8.5% vs 28% 試算</strong>
+        </div>
+        <span class="sub" data-text="appSub">2026（115年度）免稅 10.1萬 · 標扣 13.6萬 · 薪扣 22.7萬 · 股利二擇一</span>
       </div>
-      <small id="version" class="version-tag" dir="ltr"></small>
-      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; settings" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">語言</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-TW" selected>繁體中文</option>
+          <option value="en">EN</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="tw-income-tax-offline.html" data-text="offlineSave" data-title="offlineTitle">離線版</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">關於</button>
+      </div>
     </header>
 
-    <div class="workspace">
-      <section class="panel-results" aria-label="Tax comparison results">
-        <div id="verdictCard" class="card verdict-card">
-          <div class="verdict-top">
-            <span class="verdict-kicker" data-text="verdictLabel">Recommended filing option</span>
-            <h1 id="verdictTitle" class="verdict-title" aria-live="polite">8.5% Merged Credit</h1>
-            <p id="verdictSavings" class="verdict-savings tabular" aria-live="polite">Saves NT$ 0</p>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">財政部 115年度（2026）：免稅額 10.1萬（70+ 15.15萬）· 標扣 13.6萬／27.2萬 · 薪扣 22.7萬 · 基本生活費 22萬 · 級距 61萬起</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="試算摘要">
+      <div class="ms-item"><span data-text="msOptimalTax">最省應納</span><strong id="msOptimalTaxVal">NT$27,920</strong></div>
+      <div class="ms-item"><span data-text="msDivSavings">股利省稅</span><strong id="msDivSavingsVal">NT$49,280</strong></div>
+      <div class="ms-item"><span data-text="msMarginal">邊際稅率</span><strong id="msMarginalVal">12%</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">所得、股利與申報條件（115年度）</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">重設</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="快速情境">
+          <button type="button" class="chip" data-preset="single1m" data-text="presetSingle1m">單身百萬＋股利</button>
+          <button type="button" class="chip" data-preset="family25m" data-text="presetFamily25m">雙薪五口家庭</button>
+          <button type="button" class="chip" data-preset="highDiv" data-text="presetHighDiv">高所得 28% 分開</button>
+          <button type="button" class="chip" data-preset="taxFreeFloor" data-text="presetTaxFree">單身免稅門檻</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="taxYear" data-text="lblTaxYear">課稅年度（財政部公告）</label>
+            <select id="taxYear" name="taxYear">
+              <option value="2026" data-text="year2026" selected>115年度 (2026) 新制</option>
+              <option value="2025" data-text="year2025">114年度 (2025) 比較</option>
+            </select>
+            <small class="hint" data-text="hintTaxYear">預設 115年度（2026 所得，2027年5月申報）；可切換 114年度比較省稅差異。</small>
           </div>
 
-          <div class="compare-grid">
-            <article id="cardPlanA" class="plan-box is-winner">
-              <div class="plan-head">
-                <span class="plan-name" data-text="planATitle">8.5% Merged</span>
-                <span id="rateBadgeA" class="rate-badge tabular">5%</span>
-              </div>
-              <div id="taxLabelA" class="plan-sub">Tax payable</div>
-              <output id="netTaxA" class="plan-amount tabular" dir="ltr">NT$ 0</output>
-              <div class="plan-meta tabular">
-                <span id="dedMetaA">Standard</span>
-                <span id="basicMetaA">Basic living diff: NT$ 0</span>
-              </div>
-            </article>
-
-            <article id="cardPlanB" class="plan-box">
-              <div class="plan-head">
-                <span class="plan-name" data-text="planBTitle">28% Separate</span>
-                <span id="rateBadgeB" class="rate-badge tabular">5% + 28%</span>
-              </div>
-              <div id="taxLabelB" class="plan-sub">Tax payable</div>
-              <output id="netTaxB" class="plan-amount tabular" dir="ltr">NT$ 0</output>
-              <div class="plan-meta tabular">
-                <span id="dedMetaB">Standard</span>
-                <span id="basicMetaB">Basic living diff: NT$ 0</span>
-              </div>
-            </article>
+          <div class="field field-wide">
+            <label for="filingStatus" data-text="lblFiling">申報身分</label>
+            <select id="filingStatus" name="filingStatus">
+              <option value="single" data-text="filingSingle" selected>單身申報</option>
+              <option value="married" data-text="filingMarried">夫妻合併申報</option>
+            </select>
+            <small class="hint" data-text="hintFiling">單身標扣 13.6萬（114年 13.1萬）；夫妻合併標扣 27.2萬（114年 26.2萬）且計入配偶薪資。</small>
           </div>
 
-          <p id="exclusionNotice" class="exclusion-note" hidden></p>
+          <div class="field">
+            <label for="grossSalaryTwd" data-text="lblSalary">本人全年薪資所得（NT$）</label>
+            <input id="grossSalaryTwd" name="grossSalaryTwd" type="text" inputmode="numeric" autocomplete="off" value="1000000">
+            <small class="hint" data-text="hintSalary">整數新台幣（0–100,000,000，不加逗號）。</small>
+          </div>
 
-          <div class="action-bar">
-            <button id="shareBtn" type="button" class="btn-primary">
-              <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <circle cx="15" cy="4.5" r="2.2"/><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/>
-                <path d="M7 9l6-3.4M7 11l6 3.4"/>
-              </svg>
-              <span data-text="shareBtn">Share result</span>
-            </button>
-            <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummaryBtn">Copy summary</button>
-            <button id="presetBtn" type="button" class="btn-secondary" data-text="presetBtn">Load example</button>
-            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          <div class="field">
+            <label for="spouseSalaryTwd" data-text="lblSpouseSalary">配偶全年薪資所得（NT$）</label>
+            <input id="spouseSalaryTwd" name="spouseSalaryTwd" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintSpouseSalary">夫妻合併申報時計入並另享薪資特別扣除額（單身自動忽略）。</small>
+          </div>
+
+          <div class="field">
+            <label for="dividendTwd" data-text="lblDividend">境內股利所得（NT$）</label>
+            <input id="dividendTwd" name="dividendTwd" type="text" inputmode="numeric" autocomplete="off" value="180000">
+            <small class="hint" data-text="hintDividend">台股／ETF 現金與股票股利總額，自動比較 8.5% 抵減與 28% 分開計稅。</small>
+          </div>
+
+          <div class="field">
+            <label for="dependentsUnder70" data-text="lblDepUnder70">未滿 70 歲扶養人數</label>
+            <input id="dependentsUnder70" name="dependentsUnder70" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintDepUnder70">0–10 人；每人免稅額 10.1萬（114年 9.7萬）。</small>
+          </div>
+
+          <div class="field">
+            <label for="dependents70Plus" data-text="lblDep70Plus">年滿 70 歲扶養人數</label>
+            <input id="dependents70Plus" name="dependents70Plus" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintDep70Plus">0–10 人；每人免稅額 15.15萬（114年 14.55萬）。</small>
           </div>
         </div>
 
-        <details id="breakdownPanel" class="card breakdown-card" open>
-          <summary class="section-summary" data-text="secBreakdown">Full Step-by-Step Breakdown</summary>
-          <div class="table-wrap">
-            <table class="ledger-table">
-              <thead>
-                <tr>
-                  <th scope="col" data-text="rowItem">Item</th>
-                  <th scope="col" class="num" data-text="planATitle">8.5% Merged</th>
-                  <th scope="col" class="num" data-text="planBTitle">28% Separate</th>
-                </tr>
-              </thead>
-              <tbody id="breakdownBody" class="tabular"></tbody>
-            </table>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">儲存在此瀏覽器</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">清除儲存資料</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">確認清除？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">取消</button>
           </div>
-        </details>
-
-        <section class="card disclaimer-card" aria-labelledby="disclaimerTitle">
-          <h2 id="disclaimerTitle" class="disclaimer-title" data-text="disclaimerTitle">Calculation Notice &amp; Legal Sources</h2>
-          <p class="disclaimer-body" data-text="disclaimerBody"></p>
-        </section>
+        </div>
       </section>
 
-      <section class="panel-inputs" aria-label="Income and deduction inputs">
-        <div class="card input-card">
-          <h2 class="section-title" data-text="secIncome">1. Income &amp; Filing Status</h2>
-
-          <div class="segmented-row">
-            <div class="field-group">
-              <span class="field-label" data-text="yearLabel">Tax year</span>
-              <div class="segmented" role="group" aria-label="Tax year">
-                <button id="year114Btn" type="button" class="seg-btn is-active" data-text="year114">2025 (Filed 2026)</button>
-                <button id="year115Btn" type="button" class="seg-btn" data-text="year115">2026 (Filed 2027)</button>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <span class="field-label" data-text="statusLabel">Filing status</span>
-              <div class="segmented" role="group" aria-label="Filing status">
-                <button id="statusSingleBtn" type="button" class="seg-btn is-active" data-text="statusSingle">Single</button>
-                <button id="statusMarriedBtn" type="button" class="seg-btn" data-text="statusMarried">Married (Joint)</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="fields-grid">
-            <label class="num-field" for="salary1">
-              <span data-text="salary1Label">Taxpayer salary</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="salary1" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
-
-            <label id="salary2Wrap" class="num-field" for="salary2" hidden>
-              <span data-text="salary2Label">Spouse salary</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="salary2" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
-
-            <label class="num-field" for="dividend">
-              <span data-text="dividendLabel">TW stock dividends</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="dividend" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
-
-            <label class="num-field" for="interest">
-              <span data-text="interestLabel">Bank interest</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="interest" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
-
-            <label class="num-field" for="otherIncome">
-              <span data-text="otherIncomeLabel">Other taxable income</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="otherIncome" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026 綜所稅與股利二擇一結果</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">複製</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">匯出 CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">分享</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">列印 A4</button>
           </div>
         </div>
 
-        <div class="card input-card">
-          <h2 class="section-title" data-text="secFamily">2. Household &amp; Special Deductions</h2>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-          <div class="stepper-list">
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="elderlySelfSpouseLabel">Taxpayer/spouse age 70+</span>
-              <div class="stepper-ctrl">
-                <button id="elderlySelfMinus" type="button" class="step-btn" aria-label="Decrease taxpayer/spouse 70+">−</button>
-                <output id="elderlySelfVal" class="step-val tabular">0</output>
-                <button id="elderlySelfPlus" type="button" class="step-btn" aria-label="Increase taxpayer/spouse 70+">+</button>
-              </div>
-            </div>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="dependentsUnder70Label">Dependents under 70</span>
-              <div class="stepper-ctrl">
-                <button id="depUnder70Minus" type="button" class="step-btn" aria-label="Decrease dependents under 70">−</button>
-                <output id="depUnder70Val" class="step-val tabular">0</output>
-                <button id="depUnder70Plus" type="button" class="step-btn" aria-label="Increase dependents under 70">+</button>
-              </div>
-            </div>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="dependents70PlusLabel">Dependents age 70+</span>
-              <div class="stepper-ctrl">
-                <button id="dep70PlusMinus" type="button" class="step-btn" aria-label="Decrease dependents 70+">−</button>
-                <output id="dep70PlusVal" class="step-val tabular">0</output>
-                <button id="dep70PlusPlus" type="button" class="step-btn" aria-label="Increase dependents 70+">+</button>
-              </div>
-            </div>
-
-            <p class="hint-note" data-text="dependentsHint"></p>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="disabilityCountLabel">Disability special deduction</span>
-              <div class="stepper-ctrl">
-                <button id="disabilityMinus" type="button" class="step-btn" aria-label="Decrease disability count">−</button>
-                <output id="disabilityVal" class="step-val tabular">0</output>
-                <button id="disabilityPlus" type="button" class="step-btn" aria-label="Increase disability count">+</button>
-              </div>
-            </div>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="longTermCareCountLabel">Long-term care</span>
-              <div class="stepper-ctrl">
-                <button id="ltcMinus" type="button" class="step-btn" aria-label="Decrease long-term care count">−</button>
-                <output id="ltcVal" class="step-val tabular">0</output>
-                <button id="ltcPlus" type="button" class="step-btn" aria-label="Increase long-term care count">+</button>
-              </div>
-            </div>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="preschoolCountLabel">Preschool age ≤6</span>
-              <div class="stepper-ctrl">
-                <button id="preschoolMinus" type="button" class="step-btn" aria-label="Decrease preschool count">−</button>
-                <output id="preschoolVal" class="step-val tabular">0</output>
-                <button id="preschoolPlus" type="button" class="step-btn" aria-label="Increase preschool count">+</button>
-              </div>
-            </div>
-
-            <div class="stepper-row">
-              <span class="stepper-label" data-text="tuitionCountLabel">College tuition</span>
-              <div class="stepper-ctrl">
-                <button id="tuitionMinus" type="button" class="step-btn" aria-label="Decrease tuition count">−</button>
-                <output id="tuitionVal" class="step-val tabular">0</output>
-                <button id="tuitionPlus" type="button" class="step-btn" aria-label="Increase tuition count">+</button>
-              </div>
-            </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiOptimalTax">最省方案應納稅額</span>
+            <strong id="kpiOptimalTaxVal" class="kpi-value">NT$27,920</strong>
           </div>
-
-          <div class="fields-grid rent-grid">
-            <label class="num-field" for="rentExpense">
-              <span data-text="rentExpenseLabel">Self-use rent paid</span>
-              <div class="currency-wrap">
-                <span class="currency-prefix" aria-hidden="true">NT$</span>
-                <input id="rentExpense" type="text" inputmode="numeric" autocomplete="off" value="0">
-              </div>
-            </label>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDivSavings">股利二擇一省稅</span>
+            <strong id="kpiDivSavingsVal" class="kpi-value">NT$49,280</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPlanA">方案 A：8.5% 合併計稅</span>
+            <strong id="kpiPlanAVal" class="kpi-value">NT$27,920</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPlanB">方案 B：28% 分開計稅</span>
+            <strong id="kpiPlanBVal" class="kpi-value">NT$77,200</strong>
           </div>
         </div>
 
-        <div class="card input-card">
-          <h2 class="section-title" data-text="secDeductions">3. Standard vs. Itemized Deductions</h2>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">法定免稅額、扣除額與雙軌稅額明細</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowGrossMerged">綜合所得總額（含股利）</dt><dd id="rowGrossMergedVal">—</dd></div>
+            <div><dt data-text="rowExemptions">免稅額合計</dt><dd id="rowExemptionsVal">—</dd></div>
+            <div><dt data-text="rowStdDed">標準扣除額</dt><dd id="rowStdDedVal">—</dd></div>
+            <div><dt data-text="rowSalaryDed">薪資所得特別扣除額</dt><dd id="rowSalaryDedVal">—</dd></div>
+            <div><dt data-text="rowBasicLiving">基本生活費差額</dt><dd id="rowBasicLivingVal">—</dd></div>
+            <div><dt data-text="rowTotalDed">扣除額與免稅額總計</dt><dd id="rowTotalDedVal">—</dd></div>
+            <div><dt data-text="rowNetMerged">方案 A 綜合所得淨額（含股利）</dt><dd id="rowNetMergedVal">—</dd></div>
+            <div><dt data-text="rowProgA">方案 A 累進應納稅額</dt><dd id="rowProgAVal">—</dd></div>
+            <div><dt data-text="rowDivCredit">方案 A 股利 8.5% 抵減（上限 8萬）</dt><dd id="rowDivCreditVal">—</dd></div>
+            <div><dt data-text="rowNetSep">方案 B 綜合所得淨額（不含股利）</dt><dd id="rowNetSepVal">—</dd></div>
+            <div><dt data-text="rowProgB">方案 B 累進稅額 ＋ 28% 股利稅</dt><dd id="rowProgBVal">—</dd></div>
+            <div><dt data-text="rowRates">適用邊際稅率 ／ 實質稅率</dt><dd id="rowRatesVal">—</dd></div>
+          </dl>
+        </div>
 
-          <label class="num-field" for="itemizedDeduction">
-            <span data-text="itemizedLabel">Itemized deduction total</span>
-            <div class="currency-wrap">
-              <span class="currency-prefix" aria-hidden="true">NT$</span>
-              <input id="itemizedDeduction" type="text" inputmode="numeric" autocomplete="off" value="0">
-            </div>
-          </label>
-          <p id="deductionChoiceNote" class="hint-note"></p>
-
-          <details id="itemizedHelper" class="sub-details">
-            <summary data-text="itemizedHelperSummary">Break down itemized deductions (auto-sum)</summary>
-            <div class="fields-grid sub-fields">
-              <label class="num-field" for="itemDonations">
-                <span data-text="itemDonationsLabel">Donations</span>
-                <div class="currency-wrap">
-                  <span class="currency-prefix" aria-hidden="true">NT$</span>
-                  <input id="itemDonations" type="text" inputmode="numeric" autocomplete="off" value="0">
-                </div>
-              </label>
-              <label class="num-field" for="itemInsurance">
-                <span data-text="itemInsuranceLabel">Personal insurance</span>
-                <div class="currency-wrap">
-                  <span class="currency-prefix" aria-hidden="true">NT$</span>
-                  <input id="itemInsurance" type="text" inputmode="numeric" autocomplete="off" value="0">
-                </div>
-              </label>
-              <label class="num-field" for="itemMedical">
-                <span data-text="itemMedicalLabel">Medical &amp; childbirth</span>
-                <div class="currency-wrap">
-                  <span class="currency-prefix" aria-hidden="true">NT$</span>
-                  <input id="itemMedical" type="text" inputmode="numeric" autocomplete="off" value="0">
-                </div>
-              </label>
-              <label class="num-field" for="itemDisaster">
-                <span data-text="itemDisasterLabel">Disaster losses</span>
-                <div class="currency-wrap">
-                  <span class="currency-prefix" aria-hidden="true">NT$</span>
-                  <input id="itemDisaster" type="text" inputmode="numeric" autocomplete="off" value="0">
-                </div>
-              </label>
-              <label class="num-field" for="itemMortgage">
-                <span data-text="itemMortgageLabel">Mortgage interest</span>
-                <div class="currency-wrap">
-                  <span class="currency-prefix" aria-hidden="true">NT$</span>
-                  <input id="itemMortgage" type="text" inputmode="numeric" autocomplete="off" value="0">
-                </div>
-              </label>
-            </div>
-            <small id="sumError" class="amount-error" data-text="sumError" role="alert" hidden></small>
-            <button id="applyItemizedSumBtn" type="button" class="btn-secondary full-btn" data-text="applyItemizedSumBtn">Apply itemized sum</button>
-          </details>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">剪貼簿受限 — 請手動選取並複製以下內容：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">法源依據（115年度 / 2026）與適用限制</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.dot.gov.tw/" target="_blank" rel="noopener noreferrer">財政部賦稅署 — 115年度綜合所得稅免稅額（10.1萬）、標準扣除額（13.6萬／27.2萬）、薪資特別扣除額（22.7萬）及課稅級距公告</a></li>
+        <li><a href="https://www.ntbt.gov.tw/" target="_blank" rel="noopener noreferrer">財政部臺北國稅局 — 綜合所得稅速算公式、基本生活費與所得稅法第15條股利所得二擇一說明</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help &amp; settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="dialog-lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">關於</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">關閉</button>
     </div>
-
-    <h3 data-text="helpOverviewTitle">How it works</h3>
-    <p id="helpOverviewBody" class="guide-p"></p>
-
-    <h3 data-text="helpPrivacyTitle">100% Local &amp; Zero Upload</h3>
-    <p id="helpPrivacyBody" class="guide-p"></p>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>tw-mof-iit-2026</code> · <span id="activeVersion">v005</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="tw-income-tax.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
-    <p><a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">More tools by TaiOne ↗</a></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">線上自動更新</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">檢查更新</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=tw-income-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
-  </div>
 </body>
 </html>

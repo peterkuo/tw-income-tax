@@ -1,0 +1,163 @@
+{
+  "appId": "tw-income-tax",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "taxYear": "2026",
+    "filingStatus": "single",
+    "grossSalaryTwd": "1000000",
+    "spouseSalaryTwd": "0",
+    "dividendTwd": "180000",
+    "dependentsUnder70": "0",
+    "dependents70Plus": "0"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,000,000",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["464000", 464000],
+        ["1000000", 1000000],
+        ["100000000", 100000000],
+        ["-1", null],
+        ["1000.5", null]
+      ],
+      "basis": "TW-INCOME-TAX: Exact whole-TWD integer parser (0..100000000, ungrouped, unsigned, 0 decimal places)"
+    },
+    "fields": {
+      "grossSalaryField": {
+        "field": "grossSalaryTwd",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1000000", 27920],
+        "cases": [["", null], ["-1", null], ["100000001", null], ["1,000,000", null], ["1000000.5", null]],
+        "basis": "Primary annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "spouseSalaryField": {
+        "field": "spouseSalaryTwd",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["0", 27920],
+        "cases": [["", null], ["-1", null], ["100000001", null], ["500,000", null], ["500000.5", null]],
+        "basis": "Spouse annual gross salary in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "dividendField": {
+        "field": "dividendTwd",
+        "outputId": "dividendCreditTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["180000", 15300],
+        "cases": [["", null], ["-1", null], ["100000001", null], ["180,000", null], ["180000.5", null]],
+        "basis": "Domestic dividend income in TWD (0..100000000, ungrouped whole NTD)"
+      },
+      "dependentsUnder70Field": {
+        "field": "dependentsUnder70",
+        "outputId": "exemptionsTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2", 303000],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Dependents under age 70 (integer 0..10)"
+      },
+      "dependents70PlusField": {
+        "field": "dependents70Plus",
+        "outputId": "exemptionsTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1", 252500],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Dependents age 70+ (integer 0..10)"
+      },
+      "taxYearField": {
+        "field": "taxYear",
+        "outputId": "optimalNetTaxTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2025", 31480],
+        "cases": [["", null], ["2024", null], ["115", null]],
+        "basis": "Tax year enum (2026 = 115年度 default; 2025 = 114年度 comparison)"
+      },
+      "filingStatusField": {
+        "field": "filingStatus",
+        "outputId": "stdDeductionTwd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["married", 272000],
+        "cases": [["", null], ["head", null], ["joint", null]],
+        "basis": "Filing status enum (single / married)"
+      }
+    },
+    "boundaries": {
+      "bracket1To2Cliff2026": {
+        "field": "grossSalaryTwd",
+        "outputId": "marginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["893999", 500],
+        "at": ["894000", 500],
+        "after": ["894001", 1200],
+        "basis": "With default dividend 180k (ded 464k): salary 894,000 -> net 610,000 exact (5% = 500 bps); 894,001 -> net 610,001 (12% = 1200 bps)"
+      },
+      "dividendCreditCapCliff": {
+        "field": "dividendTwd",
+        "outputId": "dividendCreditTwd",
+        "evaluationDate": "2026-06-01",
+        "before": ["941170", 79999],
+        "at": ["941177", 80000],
+        "after": ["1000000", 80000],
+        "basis": "8.5% dividend credit cap NT$80,000: 941,170*0.085=79,999; 941,177*0.085=80,000.045 capped at 80,000"
+      },
+      "bracket3To4Cliff2026": {
+        "field": "grossSalaryTwd",
+        "outputId": "marginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["3053999", 2000],
+        "at": ["3054000", 2000],
+        "after": ["3054001", 3000],
+        "basis": "With default dividend 180k (ded 464k): salary 3,054,000 -> net 2,770,000 exact (20% = 2000 bps); 3,054,001 -> net 2,770,001 (30% = 3000 bps)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: 2026 Single tax-free floor NT$464,000 (div 0)", {"grossSalaryTwd": "464000", "dividendTwd": "0"}, {"exemptionsTwd": 101000, "stdDeductionTwd": 136000, "salaryDeductionTwd": 227000, "basicLivingDiffTwd": 0, "totalDeductionsTwd": 464000, "netIncomeMergedTwd": 0, "progTaxATwd": 0, "optimalNetTaxTwd": 0, "marginalRateBps": 0, "effectiveRateBps": 0}, "101k+136k+227k=464k -> Net 0 -> Tax NT$0"],
+    ["O02", "LAW-SPEC Case 2: 2026 Net taxable NT$610,000 exact (5% top)", {"grossSalaryTwd": "1074000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 610000, "progTaxATwd": 30500, "optimalNetTaxTwd": 30500, "marginalRateBps": 500}, "1,074,000-464,000=610,000; 610,000*5%=30,500"],
+    ["O03", "LAW-SPEC Case 3: 2026 Net taxable NT$1,000,000 (12% bracket)", {"grossSalaryTwd": "1464000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 1000000, "progTaxATwd": 77300, "optimalNetTaxTwd": 77300, "marginalRateBps": 1200}, "1,000,000*12%-42,700=77,300"],
+    ["O04", "LAW-SPEC Case 4: 2026 Net taxable NT$2,000,000 (20% bracket)", {"grossSalaryTwd": "2464000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 2000000, "progTaxATwd": 246900, "optimalNetTaxTwd": 246900, "marginalRateBps": 2000}, "2,000,000*20%-153,100=246,900"],
+    ["O05", "LAW-SPEC Case 5: 2026 Net taxable NT$6,000,000 (40% bracket)", {"grossSalaryTwd": "6464000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 6000000, "progTaxATwd": 1450900, "optimalNetTaxTwd": 1450900, "marginalRateBps": 4000}, "6,000,000*40%-949,100=1,450,900"],
+    ["O06", "LAW-SPEC Case 6: 2026 High-income dividend split (5M sal + 2M div -> Flat 28% wins)", {"grossSalaryTwd": "5000000", "dividendTwd": "2000000"}, {"netIncomeMergedTwd": 6536000, "progTaxATwd": 1665300, "dividendCreditTwd": 80000, "netTaxPlanATwd": 1585300, "netIncomeSepTwd": 4536000, "progTaxBTwd": 930700, "dividendFlatTaxTwd": 560000, "netTaxPlanBTwd": 1490700, "preferFlat28": true, "optimalNetTaxTwd": 1490700, "dividendSavingsTwd": 94600, "marginalRateBps": 3000}, "Plan A 1,585,300 vs Plan B 1,490,700 -> Flat 28% saves NT$94,600"],
+    ["O07", "2026 Default scenario: Single 1M salary + 180k dividend (8.5% wins)", {}, {"grossMergedTwd": 1180000, "netIncomeMergedTwd": 716000, "progTaxATwd": 43220, "dividendCreditTwd": 15300, "netTaxPlanATwd": 27920, "netIncomeSepTwd": 536000, "progTaxBTwd": 26800, "dividendFlatTaxTwd": 50400, "netTaxPlanBTwd": 77200, "preferFlat28": false, "optimalNetTaxTwd": 27920, "dividendSavingsTwd": 49280, "marginalRateBps": 1200, "effectiveRateBps": 237}, "Plan A 27,920 vs Plan B 77,200 -> Merged 8.5% saves NT$49,280"],
+    ["O08", "2026 Zero income: salary 0, div 0", {"grossSalaryTwd": "0", "dividendTwd": "0"}, {"grossMergedTwd": 0, "netIncomeMergedTwd": 0, "optimalNetTaxTwd": 0, "marginalRateBps": 0, "effectiveRateBps": 0}, "Zero income yields NT$0 tax and 0 bps rates"],
+    ["O09", "2026 Floor + 1 TWD: salary 464,001, div 0 (rounds to 0)", {"grossSalaryTwd": "464001", "dividendTwd": "0"}, {"netIncomeMergedTwd": 1, "progTaxATwd": 0, "optimalNetTaxTwd": 0, "marginalRateBps": 500}, "Net 1 * 5% = 0.05 -> rounds HALF_UP to 0"],
+    ["O10", "2026 Floor + 10 TWD: salary 464,010, div 0 (HALF_UP rounds 0.50 -> 1)", {"grossSalaryTwd": "464010", "dividendTwd": "0"}, {"netIncomeMergedTwd": 10, "progTaxATwd": 1, "optimalNetTaxTwd": 1, "marginalRateBps": 500}, "Net 10 * 5% = 0.50 -> rounds HALF_UP to 1"],
+    ["O11", "2026 Bracket 1->2 cliff: net 610,001 (12% bracket)", {"grossSalaryTwd": "1074001", "dividendTwd": "0"}, {"netIncomeMergedTwd": 610001, "progTaxATwd": 30500, "optimalNetTaxTwd": 30500, "marginalRateBps": 1200}, "610,001*12%-42,700=30,500.12 -> 30,500; 12%"],
+    ["O12", "2026 Bracket 2 top: net 1,380,000 exact (12%)", {"grossSalaryTwd": "1844000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 1380000, "progTaxATwd": 122900, "optimalNetTaxTwd": 122900, "marginalRateBps": 1200}, "1,380,000*12%-42,700=122,900"],
+    ["O13", "2026 Bracket 2->3 cliff: net 1,380,001 (20%)", {"grossSalaryTwd": "1844001", "dividendTwd": "0"}, {"netIncomeMergedTwd": 1380001, "progTaxATwd": 122900, "optimalNetTaxTwd": 122900, "marginalRateBps": 2000}, "1,380,001*20%-153,100=122,900.20 -> 122,900; 20%"],
+    ["O14", "2026 Bracket 3 top: net 2,770,000 exact (20%)", {"grossSalaryTwd": "3234000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 2770000, "progTaxATwd": 400900, "optimalNetTaxTwd": 400900, "marginalRateBps": 2000}, "2,770,000*20%-153,100=400,900"],
+    ["O15", "2026 Bracket 3->4 cliff: net 2,770,001 (30%)", {"grossSalaryTwd": "3234001", "dividendTwd": "0"}, {"netIncomeMergedTwd": 2770001, "progTaxATwd": 400900, "optimalNetTaxTwd": 400900, "marginalRateBps": 3000}, "2,770,001*30%-430,100=400,900.30 -> 400,900; 30%"],
+    ["O16", "2026 Bracket 4 top: net 5,190,000 exact (30%)", {"grossSalaryTwd": "5654000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 5190000, "progTaxATwd": 1126900, "optimalNetTaxTwd": 1126900, "marginalRateBps": 3000}, "5,190,000*30%-430,100=1,126,900"],
+    ["O17", "2026 Bracket 4->5 cliff: net 5,190,001 (40%)", {"grossSalaryTwd": "5654001", "dividendTwd": "0"}, {"netIncomeMergedTwd": 5190001, "progTaxATwd": 1126900, "optimalNetTaxTwd": 1126900, "marginalRateBps": 4000}, "5,190,001*40%-949,100=1,126,900.40 -> 1,126,900; 40%"],
+    ["O18", "2026 Partial salary special deduction: salary 150,000 < 227,000 cap", {"grossSalaryTwd": "150000", "dividendTwd": "0"}, {"salaryDeductionTwd": 150000, "totalDeductionsTwd": 387000, "netIncomeMergedTwd": 0, "optimalNetTaxTwd": 0}, "min(150k, 227k)=150k; totalDed=387k"],
+    ["O19", "2026 Exact salary special deduction cap: salary 227,000", {"grossSalaryTwd": "227000", "dividendTwd": "0"}, {"salaryDeductionTwd": 227000, "totalDeductionsTwd": 464000, "netIncomeMergedTwd": 0, "optimalNetTaxTwd": 0}, "min(227k, 227k)=227k; totalDed=464k"],
+    ["O20", "2026 Pure dividend refundable tax credit (negative net tax)", {"grossSalaryTwd": "0", "dividendTwd": "500000"}, {"netIncomeMergedTwd": 263000, "progTaxATwd": 13150, "dividendCreditTwd": 42500, "netTaxPlanATwd": -29350, "netTaxPlanBTwd": 140000, "preferFlat28": false, "optimalNetTaxTwd": -29350, "dividendSavingsTwd": 169350, "effectiveRateBps": 0}, "Prog 13,150 - Credit 42,500 = -29,350 refund"],
+    ["O21", "2026 Dividend 8.5% credit just under NT$80,000 cap (941,170)", {"grossSalaryTwd": "0", "dividendTwd": "941170"}, {"dividendCreditTwd": 79999, "netIncomeMergedTwd": 704170, "progTaxATwd": 41800, "netTaxPlanATwd": -38199, "optimalNetTaxTwd": -38199}, "941,170*8.5%=79,999.45 -> 79,999"],
+    ["O22", "2026 Dividend 8.5% credit hits NT$80,000 cap (941,177)", {"grossSalaryTwd": "0", "dividendTwd": "941177"}, {"dividendCreditTwd": 80000, "netIncomeMergedTwd": 704177, "progTaxATwd": 41801, "netTaxPlanATwd": -38199, "optimalNetTaxTwd": -38199}, "941,177*8.5%=80,000.045 -> capped at 80,000"],
+    ["O23", "2026 Married dual earner, 0 dependents (1.2M + 800k, div 0)", {"filingStatus": "married", "grossSalaryTwd": "1200000", "spouseSalaryTwd": "800000", "dividendTwd": "0"}, {"exemptionsTwd": 202000, "stdDeductionTwd": 272000, "salaryDeductionTwd": 454000, "basicLivingDiffTwd": 0, "totalDeductionsTwd": 928000, "netIncomeMergedTwd": 1072000, "optimalNetTaxTwd": 85940}, "2M - 928k = 1,072,000; 1,072,000*12%-42,700=85,940"],
+    ["O24", "2026 Married family preset (5 persons, basic living diff + 70+ dep)", {"filingStatus": "married", "grossSalaryTwd": "1600000", "spouseSalaryTwd": "950000", "dividendTwd": "600000", "dependentsUnder70": "2", "dependents70Plus": "1"}, {"exemptionsTwd": 555500, "stdDeductionTwd": 272000, "salaryDeductionTwd": 454000, "basicLivingDiffTwd": 272500, "totalDeductionsTwd": 1554000, "netIncomeMergedTwd": 1596000, "progTaxATwd": 166100, "dividendCreditTwd": 51000, "netTaxPlanATwd": 115100, "netTaxPlanBTwd": 244820, "preferFlat28": false, "optimalNetTaxTwd": 115100, "dividendSavingsTwd": 129720}, "Basic living 1,100k - 827.5k = 272.5k diff; Plan A 115,100 vs Plan B 244,820"],
+    ["O25", "2026 Single ignores non-zero spouseSalaryTwd cleanly", {"filingStatus": "single", "grossSalaryTwd": "1000000", "spouseSalaryTwd": "500000", "dividendTwd": "0"}, {"grossMergedTwd": 1000000, "salaryDeductionTwd": 227000, "netIncomeMergedTwd": 536000, "optimalNetTaxTwd": 26800}, "Single filing ignores spouseSalaryTwd=500,000"],
+    ["O26", "2026 Single + 2 dependents under 70 (basic living diff 221,000)", {"grossSalaryTwd": "1000000", "dividendTwd": "0", "dependentsUnder70": "2"}, {"exemptionsTwd": 303000, "basicLivingDiffTwd": 221000, "totalDeductionsTwd": 887000, "netIncomeMergedTwd": 113000, "optimalNetTaxTwd": 5650}, "3*220k=660k - (303k+136k)=221k diff; net 113k -> 5,650"],
+    ["O27", "2026 Single + 1 dependent age 70+ (151,500 exemption + basic living diff 51,500)", {"grossSalaryTwd": "1000000", "dividendTwd": "0", "dependents70Plus": "1"}, {"exemptionsTwd": 252500, "basicLivingDiffTwd": 51500, "totalDeductionsTwd": 667000, "netIncomeMergedTwd": 333000, "optimalNetTaxTwd": 16650}, "101k+151.5k=252.5k; 440k-388.5k=51.5k diff; net 333k -> 16,650"],
+    ["O28", "2025 (114年度) Comparison: Single tax-free floor NT$446,000", {"taxYear": "2025", "grossSalaryTwd": "446000", "dividendTwd": "0"}, {"exemptionsTwd": 97000, "stdDeductionTwd": 131000, "salaryDeductionTwd": 218000, "totalDeductionsTwd": 446000, "netIncomeMergedTwd": 0, "optimalNetTaxTwd": 0}, "114年度: 97k+131k+218k=446k -> Net 0"],
+    ["O29", "2025 (114年度) vs 2026 at NT$464,000: 114年度 owes NT$900 (vs NT$0 in 115年度)", {"taxYear": "2025", "grossSalaryTwd": "464000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 18000, "optimalNetTaxTwd": 900, "marginalRateBps": 500}, "114年度: 464k-446k=18k * 5% = 900"],
+    ["O30", "2025 (114年度) Bracket 1 top NT$590,000 exact", {"taxYear": "2025", "grossSalaryTwd": "1036000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 590000, "optimalNetTaxTwd": 29500, "marginalRateBps": 500}, "114年度: 590,000 * 5% = 29,500"],
+    ["O31", "2025 (114年度) Net 1,000,000 -> NT$78,700 (vs NT$77,300 in 2026)", {"taxYear": "2025", "grossSalaryTwd": "1446000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 1000000, "optimalNetTaxTwd": 78700, "marginalRateBps": 1200}, "114年度: 1,000,000*12%-41,300=78,700"],
+    ["O32", "2025 (114年度) Net 6,000,000 -> NT$1,488,300 (vs NT$1,450,900 in 2026)", {"taxYear": "2025", "grossSalaryTwd": "6446000", "dividendTwd": "0"}, {"netIncomeMergedTwd": 6000000, "optimalNetTaxTwd": 1488300, "marginalRateBps": 4000}, "114年度: 6,000,000*40%-911,700=1,488,300"],
+    ["O33", "2025 (114年度) Default scenario (1M sal + 180k div -> NT$31,480 vs NT$27,920 in 2026)", {"taxYear": "2025"}, {"netIncomeMergedTwd": 734000, "progTaxATwd": 46780, "netTaxPlanATwd": 31480, "netTaxPlanBTwd": 78100, "preferFlat28": false, "optimalNetTaxTwd": 31480, "dividendSavingsTwd": 46620}, "114年度: 734k*12%-41,300=46,780 - 15,300 = 31,480"],
+    ["O34", "2026 High-income Married Joint + 3.2M dividend (Flat 28% saves NT$153,600)", {"filingStatus": "married", "grossSalaryTwd": "3600000", "spouseSalaryTwd": "1200000", "dividendTwd": "3200000", "dependentsUnder70": "1"}, {"exemptionsTwd": 303000, "stdDeductionTwd": 272000, "basicLivingDiffTwd": 85000, "totalDeductionsTwd": 1114000, "netIncomeMergedTwd": 6886000, "netTaxPlanATwd": 1725300, "netIncomeSepTwd": 3686000, "netTaxPlanBTwd": 1571700, "preferFlat28": true, "optimalNetTaxTwd": 1571700, "dividendSavingsTwd": 153600, "marginalRateBps": 3000}, "Plan A 1,725,300 vs Plan B 1,571,700 -> Flat 28% saves NT$153,600"]
+  ]
+}

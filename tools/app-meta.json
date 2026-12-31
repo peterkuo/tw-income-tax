@@ -1,0 +1,76 @@
+{
+  "slug": "tw-income-tax",
+  "region": "TW",
+  "modelFamily": "M01",
+  "defaultLang": "zh-TW",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Taiwan Tax & Dividend Optimizer",
+  "displayNameZh": "台灣綜所稅股利 8.5% vs 28% 試算",
+  "shortName": "台灣綜所稅 2026",
+  "descriptionEn": "Offline Taiwan 2026 (115年度) individual income tax & dividend optimizer: NT$101k exemption, NT$136k/NT$272k standard deduction, NT$227k salary deduction, 5%–40% MOF brackets, 8.5% merged credit vs 28% flat dividend tax, and 114年度 comparison.",
+  "langs": ["zh-TW", "en"],
+  "presets": {
+    "single1m": {
+      "taxYear": "2026",
+      "filingStatus": "single",
+      "grossSalaryTwd": "1000000",
+      "spouseSalaryTwd": "0",
+      "dividendTwd": "180000",
+      "dependentsUnder70": "0",
+      "dependents70Plus": "0"
+    },
+    "family25m": {
+      "taxYear": "2026",
+      "filingStatus": "married",
+      "grossSalaryTwd": "1600000",
+      "spouseSalaryTwd": "950000",
+      "dividendTwd": "600000",
+      "dependentsUnder70": "2",
+      "dependents70Plus": "1"
+    },
+    "highDiv": {
+      "taxYear": "2026",
+      "filingStatus": "single",
+      "grossSalaryTwd": "5000000",
+      "spouseSalaryTwd": "0",
+      "dividendTwd": "2000000",
+      "dependentsUnder70": "0",
+      "dependents70Plus": "0"
+    },
+    "taxFreeFloor": {
+      "taxYear": "2026",
+      "filingStatus": "single",
+      "grossSalaryTwd": "464000",
+      "spouseSalaryTwd": "0",
+      "dividendTwd": "0",
+      "dependentsUnder70": "0",
+      "dependents70Plus": "0"
+    }
+  },
+  "directoryNames": {
+    "en": "Taiwan Tax & Dividend Optimizer",
+    "zh-TW": "台灣綜所稅股利 8.5% vs 28% 試算",
+    "zh-CN": "台湾综所税股利 8.5% vs 28% 试算",
+    "ja": "台湾所得税・配当8.5%vs28%試算",
+    "ko": "대만 소득세·배당 8.5% vs 28% 계산기",
+    "es": "Impuesto y dividendos (Taiwán)",
+    "pt": "Imposto e dividendos (Taiwan)",
+    "fr": "Impôt et dividendes (Taïwan)",
+    "de": "Steuer- & Dividendenrechner (Taiwan)",
+    "it": "Calcolo tasse e dividendi (Taiwan)",
+    "ru": "Налог и дивиденды (Тайвань)",
+    "tr": "Gelir Vergisi ve Temettü (Tayvan)",
+    "ar": "حاسبة ضريبة الدخل والأرباح (تايوان)",
+    "hi": "ताइवान आयकर और लाभांश कैलकुलेटर",
+    "bn": "তাইওয়ান আয়কর ও লভ্যাংশ হিসাব",
+    "id": "Kalkulator Pajak & Dividen Taiwan",
+    "vi": "Tính thuế thu nhập & cổ tức Đài Loan",
+    "th": "คำนวณภาษีเงินได้และเงินปันผลไต้หวัน"
+  },
+  "lawScopeZh": "台灣 2026（民國115年度）財政部綜合所得稅免稅額（10.1萬／70歲以上15.15萬）、標準扣除額（13.6萬／27.2萬）、薪資特別扣除額（22.7萬）、基本生活費（22萬）、5%–40% 累進級距、股利 8.5% 合併抵減（上限 8 萬）vs 28% 分開計稅與 114年度比較之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "台灣 2026（115年度）綜所稅與股利 8.5% vs 28% 即時試算、114年度比較、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（最省應納稅額、8.5% vs 28% 省稅差額、適用邊際稅率）與完整明細",
+  "phoneReasonZh": "行動裝置快速核對 2026（115年度）財政部新制免稅額、級距與股利報稅最省方案",
+  "desktopReasonZh": "桌面瀏覽器核對台灣 115年度（2026）綜所稅級距、基本生活費差額、股利二擇一比較與 A4 列印存檔"
+}
